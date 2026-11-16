@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Acme Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Skip link lets keyboard and screen reader users bypass the navigation -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-logo" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="28" height="28">
+        <rect x="3" y="12" width="4" height="9" rx="1"></rect>
+        <rect x="10" y="7" width="4" height="14" rx="1"></rect>
+        <rect x="17" y="3" width="4" height="18" rx="1"></rect>
+      </svg>
+      <span class="brand-name">Acme Analytics</span>
+    </div>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-nav">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span class="nav-toggle-label">Menu</span>
+    </button>
+
+    <div class="user-info">
+      <span class="avatar" aria-hidden="true">JD</span>
+      <span>
+        <span class="visually-hidden">Signed in as </span>
+        <span class="user-name">Jordan Doe</span>
+      </span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="#" aria-current="page">Dashboard</a></li>
+        <li><a href="#">Reports</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Orders</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <h1>Welcome back, Jordan</h1>
+      <p class="subtitle">Here is an overview of your store's performance for the last 30 days.</p>
+
+      <!-- Stat cards -->
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="visually-hidden">Key statistics</h2>
+        <ul class="stat-cards">
+          <li class="card">
+            <h3 class="card-title">Total revenue</h3>
+            <p class="card-value">$48,250</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">▲</span>
+              12.5% <span class="visually-hidden">increase</span> from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">New customers</h3>
+            <p class="card-value">1,284</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">▲</span>
+              8.1% <span class="visually-hidden">increase</span> from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">Orders</h3>
+            <p class="card-value">3,910</p>
+            <p class="card-trend trend-down">
+              <span aria-hidden="true">▼</span>
+              2.4% <span class="visually-hidden">decrease</span> from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">Conversion rate</h3>
+            <p class="card-value">3.6%</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">▲</span>
+              0.4 points <span class="visually-hidden">increase</span> from last month
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Chart -->
+      <section class="panel" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Monthly revenue</h2>
+        <p id="chart-desc" class="panel-desc">
+          Revenue in thousands of US dollars, January to June. Revenue rose steadily
+          from $32k in January to a high of $48k in June.
+        </p>
+
+        <figure class="chart-figure">
+          <svg
+            id="revenue-chart"
+            class="chart"
+            role="img"
+            aria-labelledby="chart-svg-title"
+            aria-describedby="chart-desc"
+            viewBox="0 0 600 300"
+            preserveAspectRatio="xMidYMid meet">
+            <title id="chart-svg-title">Bar chart of monthly revenue, January to June</title>
+            <!-- Bars are drawn by script.js from the data table below -->
+          </svg>
+          <figcaption class="visually-hidden">
+            The same data is available in the table below the chart.
+          </figcaption>
+        </figure>
+
+        <details class="chart-data">
+          <summary>View chart data as a table</summary>
+          <table class="data-table" id="chart-data-table">
+            <caption>Monthly revenue (thousands of US dollars)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Revenue ($k)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">January</th><td>32</td></tr>
+              <tr><th scope="row">February</th><td>35</td></tr>
+              <tr><th scope="row">March</th><td>38</td></tr>
+              <tr><th scope="row">April</th><td>41</td></tr>
+              <tr><th scope="row">May</th><td>44</td></tr>
+              <tr><th scope="row">June</th><td>48</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- Table -->
+      <section class="panel" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Recent orders</h2>
+        <p class="panel-desc">Select a column header button to sort the table.</p>
+
+        <div class="table-wrapper" role="region" aria-labelledby="orders-caption" tabindex="0">
+          <table class="data-table" id="orders-table">
+            <caption id="orders-caption">Recent orders, 6 most recent</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="0" data-type="text">
+                    Order ID <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="1" data-type="text">
+                    Customer <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="2" data-type="date">
+                    Date <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="3" data-type="number">
+                    Amount <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="4" data-type="text">
+                    Status <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">#10432</th>
+                <td>Maria Lopez</td>
+                <td data-value="2026-11-14"><time datetime="2026-11-14">Nov 14, 2026</time></td>
+                <td data-value="249.99">$249.99</td>
+                <td><span class="status status-completed">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10431</th>
+                <td>Samuel Chen</td>
+                <td data-value="2026-11-13"><time datetime="2026-11-13">Nov 13, 2026</time></td>
+                <td data-value="89.50">$89.50</td>
+                <td><span class="status status-pending">Pending</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10430</th>
+                <td>Aisha Patel</td>
+                <td data-value="2026-11-13"><time datetime="2026-11-13">Nov 13, 2026</time></td>
+                <td data-value="1120.00">$1,120.00</td>
+                <td><span class="status status-completed">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10429</th>
+                <td>Liam O'Brien</td>
+                <td data-value="2026-11-12"><time datetime="2026-11-12">Nov 12, 2026</time></td>
+                <td data-value="45.00">$45.00</td>
+                <td><span class="status status-cancelled">Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10428</th>
+                <td>Yuki Tanaka</td>
+                <td data-value="2026-11-11"><time datetime="2026-11-11">Nov 11, 2026</time></td>
+                <td data-value="312.75">$312.75</td>
+                <td><span class="status status-completed">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10427</th>
+                <td>Noah Williams</td>
+                <td data-value="2026-11-10"><time datetime="2026-11-10">Nov 10, 2026</time></td>
+                <td data-value="178.20">$178.20</td>
+                <td><span class="status status-pending">Pending</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Announces sort changes to screen reader users -->
+        <p id="sort-status" class="visually-hidden" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Acme Analytics</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

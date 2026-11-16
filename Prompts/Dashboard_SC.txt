@@ -1,0 +1,1 @@
+Can you make me a dashboard page for a web app? It should have a navigation menu, the user's name, some cards showing stats, a chart, and a table. Please consider accessibility when making it.

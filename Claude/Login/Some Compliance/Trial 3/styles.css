@@ -1,0 +1,233 @@
+/* Colors chosen to meet WCAG 2.1 AA contrast ratios (4.5:1 for text, 3:1 for UI components) */
+:root {
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #4a4a4a;
+  --color-border: #6b6b6b;
+  --color-primary: #0b5cad;
+  --color-primary-hover: #084a8c;
+  --color-error: #b00020;
+  --color-focus: #ffbf47;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%; /* Respect user's browser font-size setting */
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Skip link: hidden until focused */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+main {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 26rem;
+  background: var(--color-surface);
+  padding: 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem; /* 44px touch target */
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.password-wrapper {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.password-wrapper input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-password {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggle-password:hover {
+  background: #e8f0fa;
+}
+
+.field-error {
+  margin: 0.375rem 0 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Icon prefix so errors are not conveyed by color alone */
+.field-error::before {
+  content: "⚠ ";
+}
+
+.form-links {
+  margin-bottom: 1.5rem;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+.btn-primary {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.signup-text {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+/* Clearly visible focus indicator for keyboard users */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.error-summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-text);
+}
+
+.error-summary {
+  border: 3px solid var(--color-error);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border-radius: 0.25rem;
+}
+
+.error-summary h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem;
+  color: var(--color-error);
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.error-summary a {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Support Windows High Contrast / forced colors mode */
+@media (forced-colors: active) {
+  .btn-primary,
+  .toggle-password,
+  input {
+    border: 2px solid ButtonText;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

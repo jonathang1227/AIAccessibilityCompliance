@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop All Products | Northwind Goods</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="logo">Northwind Goods</a>
+
+      <form class="search" role="search" id="search-form">
+        <label for="search-input" class="visually-hidden">Search products</label>
+        <input type="search" id="search-input" name="q" placeholder="Search products" autocomplete="off">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+
+      <button type="button" class="cart-button" id="cart-button"
+              aria-haspopup="dialog" aria-controls="cart-dialog" aria-expanded="false">
+        <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.2 14h9.9c.8 0 1.4-.4 1.8-1.1L22 6H5.2L4.3 4H1v2h2l3.6 7.6-1.4 2.4C4.5 17.3 5.5 19 7 19h12v-2H7l1.1-2z"/>
+        </svg>
+        <span class="visually-hidden">Shopping cart,</span>
+        <span class="cart-count" id="cart-count">0</span>
+        <span class="visually-hidden" id="cart-count-label">items</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="filters" aria-labelledby="filters-heading">
+      <h2 id="filters-heading">Filters</h2>
+      <form id="filter-form">
+        <fieldset>
+          <legend>Category</legend>
+          <div class="check"><input type="checkbox" id="cat-apparel" name="category" value="Apparel"><label for="cat-apparel">Apparel</label></div>
+          <div class="check"><input type="checkbox" id="cat-home" name="category" value="Home"><label for="cat-home">Home</label></div>
+          <div class="check"><input type="checkbox" id="cat-electronics" name="category" value="Electronics"><label for="cat-electronics">Electronics</label></div>
+          <div class="check"><input type="checkbox" id="cat-outdoors" name="category" value="Outdoors"><label for="cat-outdoors">Outdoors</label></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Price</legend>
+          <div class="radio"><input type="radio" id="price-all" name="price" value="all" checked><label for="price-all">Any price</label></div>
+          <div class="radio"><input type="radio" id="price-25" name="price" value="0-25"><label for="price-25">Under $25</label></div>
+          <div class="radio"><input type="radio" id="price-50" name="price" value="25-50"><label for="price-50">$25 to $50</label></div>
+          <div class="radio"><input type="radio" id="price-100" name="price" value="50-100"><label for="price-100">$50 to $100</label></div>
+          <div class="radio"><input type="radio" id="price-over" name="price" value="100-99999"><label for="price-over">Over $100</label></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Availability</legend>
+          <div class="check"><input type="checkbox" id="in-stock" name="instock"><label for="in-stock">In stock only</label></div>
+        </fieldset>
+
+        <button type="reset" class="btn btn-secondary" id="clear-filters">Clear filters</button>
+      </form>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <div class="results-bar">
+        <h1>All Products</h1>
+        <div class="sort">
+          <label for="sort-select">Sort by</label>
+          <select id="sort-select">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="results-status" class="results-status" role="status" aria-live="polite"></p>
+
+      <ul class="product-grid" id="product-grid" aria-label="Products"></ul>
+    </main>
+  </div>
+
+  <!-- Cart dialog -->
+  <div class="overlay" id="overlay" hidden></div>
+  <div class="cart-dialog" id="cart-dialog" role="dialog" aria-modal="true"
+       aria-labelledby="cart-title" hidden>
+    <div class="cart-header">
+      <h2 id="cart-title">Your Cart</h2>
+      <button type="button" class="icon-btn" id="close-cart" aria-label="Close cart">
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/>
+        </svg>
+      </button>
+    </div>
+    <ul class="cart-items" id="cart-items" aria-label="Cart items"></ul>
+    <p class="cart-empty" id="cart-empty">Your cart is empty.</p>
+    <div class="cart-footer">
+      <p class="cart-total">Subtotal: <strong id="cart-total">$0.00</strong></p>
+      <button type="button" class="btn btn-primary btn-block" id="checkout-btn">Checkout</button>
+    </div>
+  </div>
+
+  <!-- Announcements for screen readers -->
+  <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Northwind Goods. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

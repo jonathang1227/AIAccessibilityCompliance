@@ -1,0 +1,348 @@
+/* ==========================================================
+   Login page styles — WCAG 2.1 AA considerations:
+   - Text contrast >= 4.5:1, UI component contrast >= 3:1 (1.4.3, 1.4.11)
+   - Visible focus indicators (2.4.7)
+   - Relative units so text can resize to 200% (1.4.4)
+   - Reflows at 320px wide without horizontal scroll (1.4.10)
+   - Supports user text-spacing overrides (1.4.12)
+   - Links distinguished by more than color (1.4.1)
+   ========================================================== */
+
+:root {
+  --color-text: #1a1a1a;          /* on white: ~17:1 */
+  --color-muted: #4a4a4a;         /* on white: ~8.9:1 */
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-border: #6b6b6b;        /* on white: ~5.3:1 */
+  --color-primary: #0b5cad;       /* on white: ~6.4:1 */
+  --color-primary-hover: #084a8c;
+  --color-error: #b00020;         /* on white: ~7.2:1 */
+  --color-success: #1b6e2a;       /* on white: ~6.3:1 */
+  --color-focus: #ffbf47;
+  --focus-ring: 0 0 0 3px var(--color-focus), 0 0 0 5px var(--color-text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -100%;
+  padding: 0.75rem 1rem;
+  background: var(--color-text);
+  color: #ffffff;
+  font-weight: 600;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ---------- Header / Footer ---------- */
+.site-header,
+.site-footer {
+  padding: 1rem 1.5rem;
+  background: var(--color-surface);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.site-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ---------- Main ---------- */
+main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.required-note {
+  margin: 0 0 1.5rem;
+  color: var(--color-muted);
+}
+
+.required {
+  color: var(--color-error);
+}
+
+/* ---------- Form ---------- */
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0 0 0.375rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;            /* 44px target size */
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+input:focus {
+  outline: 3px solid transparent; /* keeps a visible outline in Windows High Contrast */
+  box-shadow: var(--focus-ring);
+  border-color: var(--color-text);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--color-error);
+  border-width: 3px;
+}
+
+.password-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.password-wrapper input {
+  flex: 1 1 12rem;
+}
+
+.toggle-password {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  background: #e8f0fa;
+}
+
+.error-message {
+  margin: 0 0 0.375rem;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.error-message::before {
+  content: "Error: ";
+}
+
+/* ---------- Links ---------- */
+a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+a:focus,
+button:focus {
+  outline: 3px solid transparent;
+  box-shadow: var(--focus-ring);
+  border-radius: 0.125rem;
+}
+
+.forgot-link {
+  margin: 0 0 1.5rem;
+}
+
+/* Expand the clickable area of inline links for easier targeting */
+.forgot-link a,
+.signup-text a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+
+/* ---------- Primary button ---------- */
+.btn-primary {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+/* ---------- Error summary ---------- */
+.error-summary {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 3px solid var(--color-error);
+  border-radius: 0.25rem;
+}
+
+.error-summary:focus {
+  outline: 3px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.error-summary h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.error-summary a {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* ---------- Status ---------- */
+.form-status {
+  margin: 1rem 0 0;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.form-status:empty {
+  margin: 0;
+}
+
+.signup-text {
+  margin: 1.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+/* ---------- Utilities ---------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Responsive / reflow ---------- */
+@media (max-width: 30rem) {
+  .login-card {
+    padding: 1.25rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Windows High Contrast / forced colors ---------- */
+@media (forced-colors: active) {
+  input:focus,
+  a:focus,
+  button:focus,
+  .error-summary:focus {
+    outline: 3px solid CanvasText;
+  }
+}

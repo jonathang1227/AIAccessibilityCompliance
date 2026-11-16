@@ -1,0 +1,316 @@
+/* Colors chosen to meet WCAG 2.1 contrast requirements:
+   - Text #1a1a1a on #ffffff  ≈ 17.4:1 (1.4.3)
+   - Links/primary #0b57d0 on #ffffff ≈ 6.3:1 (1.4.3)
+   - Error #b00020 on #ffffff ≈ 7.0:1 (1.4.3)
+   - Input borders #5f6368 on #ffffff ≈ 6.1:1 (1.4.11 non-text contrast)
+   - Focus ring #1a1a1a / #ffd400 visible on all backgrounds (2.4.7) */
+
+:root {
+  --color-text: #1a1a1a;
+  --color-muted: #4a4a4a;
+  --color-bg: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-primary: #0b57d0;
+  --color-primary-hover: #0842a0;
+  --color-error: #b00020;
+  --color-border: #5f6368;
+  --color-focus: #1a1a1a;
+  --color-focus-glow: #ffd400;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%; /* Respect user font-size settings (1.4.4) */
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Skip link (2.4.1) */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+  border: 2px solid var(--color-focus);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.site-header,
+.site-footer {
+  padding: 1rem 1.5rem;
+  background: var(--color-surface);
+}
+
+.site-header {
+  border-bottom: 1px solid #d0d4d9;
+}
+
+.site-footer {
+  border-top: 1px solid #d0d4d9;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.site-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2rem 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.card {
+  width: 100%;
+  max-width: 28rem; /* Relative units support reflow at 320px (1.4.10) */
+  background: var(--color-surface);
+  padding: 2rem;
+  border-radius: 8px;
+  border: 1px solid #d0d4d9;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.intro {
+  margin: 0 0 1.5rem;
+  color: var(--color-muted);
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.required {
+  color: var(--color-error);
+}
+
+.hint {
+  margin: 0 0 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem; /* 44px target size */
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--color-error);
+  border-width: 3px;
+}
+
+.password-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.password-wrapper input {
+  flex: 1 1 12rem;
+}
+
+.toggle-password {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  background: #e8f0fe;
+}
+
+/* Error message – uses icon text + color, not color alone (1.4.1) */
+.error-message {
+  margin: 0 0 0.25rem;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.error-message::before {
+  content: "Error: ";
+}
+
+.error-summary {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 3px solid var(--color-error);
+  border-radius: 4px;
+}
+
+.error-summary h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.error-summary a {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.btn-primary {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.form-actions {
+  margin-top: 1.5rem;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: underline; /* Links not identified by color alone (1.4.1) */
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+.forgot {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.signup {
+  margin: 0;
+  text-align: center;
+}
+
+hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid #d0d4d9;
+}
+
+.status-message {
+  margin: 1rem 0 0;
+  font-weight: 600;
+}
+
+.status-message:empty {
+  margin: 0;
+}
+
+/* Clearly visible focus indicator for all interactive elements (2.4.7) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.error-summary:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-focus-glow);
+}
+
+/* Windows High Contrast / forced colors support */
+@media (forced-colors: active) {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 30rem) {
+  .card {
+    padding: 1.25rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+}

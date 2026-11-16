@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Acme Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- WCAG 2.4.1 Bypass Blocks -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="brand">
+      <svg class="brand-logo" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="28" height="28">
+        <rect x="3" y="12" width="4" height="9" rx="1"></rect>
+        <rect x="10" y="7" width="4" height="14" rx="1"></rect>
+        <rect x="17" y="3" width="4" height="18" rx="1"></rect>
+      </svg>
+      <span class="brand-name">Acme Analytics</span>
+    </div>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="primary-nav">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+      </svg>
+      <span>Menu</span>
+    </button>
+
+    <div class="user-info">
+      <span class="avatar" aria-hidden="true">JD</span>
+      <p class="user-name">
+        <span class="visually-hidden">Signed in as </span>Jane Doe
+      </p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="primary-nav" class="sidebar" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a href="#" aria-current="page">Dashboard</a></li>
+        <li><a href="#">Reports</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Orders</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main id="main-content" class="content" tabindex="-1">
+      <h1>Dashboard</h1>
+      <p class="welcome">Welcome back, Jane. Here is your summary for the last 30 days.</p>
+
+      <!-- Stat cards -->
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading">Key statistics</h2>
+        <ul class="card-grid">
+          <li class="card">
+            <h3 class="card-title">Total revenue</h3>
+            <p class="card-value">$48,295</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">▲</span>
+              <span>Up 12.4% from last month</span>
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">New customers</h3>
+            <p class="card-value">1,284</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">▲</span>
+              <span>Up 8.1% from last month</span>
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">Orders</h3>
+            <p class="card-value">3,762</p>
+            <p class="card-trend trend-down">
+              <span aria-hidden="true">▼</span>
+              <span>Down 2.3% from last month</span>
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">Conversion rate</h3>
+            <p class="card-value">3.6%</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">▲</span>
+              <span>Up 0.4 points from last month</span>
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Chart -->
+      <section aria-labelledby="chart-heading" class="panel">
+        <h2 id="chart-heading">Monthly revenue</h2>
+        <figure class="chart-figure">
+          <svg
+            id="revenue-chart"
+            class="chart"
+            role="img"
+            aria-labelledby="chart-title chart-desc"
+            viewBox="0 0 640 320"
+            preserveAspectRatio="xMidYMid meet">
+            <title id="chart-title">Bar chart of monthly revenue, January to June 2026</title>
+            <desc id="chart-desc">Revenue rose from $32,000 in January to $48,000 in June, with a small dip in April. The full data is available in the table below the chart.</desc>
+          </svg>
+          <figcaption>
+            Revenue in thousands of US dollars, January to June 2026.
+          </figcaption>
+        </figure>
+
+        <details class="chart-data">
+          <summary>Show chart data as a table</summary>
+          <table class="data-table">
+            <caption>Monthly revenue, January to June 2026</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="chart-data-body"></tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- Table -->
+      <section aria-labelledby="orders-heading" class="panel">
+        <h2 id="orders-heading">Recent orders</h2>
+        <p id="sort-status" class="visually-hidden" aria-live="polite"></p>
+        <div class="table-wrapper" role="region" aria-labelledby="orders-caption" tabindex="0">
+          <table class="data-table" id="orders-table">
+            <caption id="orders-caption">Recent orders. Column headers with buttons can be sorted.</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="id" data-type="text">
+                    Order ID <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="customer" data-type="text">
+                    Customer <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="descending">
+                  <button type="button" class="sort-btn" data-key="date" data-type="date">
+                    Date <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-key="amount" data-type="number">
+                    Amount <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    <p>&copy; 2026 Acme Analytics</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

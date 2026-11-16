@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Acme Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">
+        <span class="menu-toggle-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Toggle navigation menu</span>
+      </button>
+      <span class="brand-name">Acme Analytics</span>
+    </div>
+
+    <div class="user-info">
+      <span class="avatar" aria-hidden="true">JD</span>
+      <span>Signed in as <strong>Jordan Doe</strong></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="primary-nav" class="sidebar" aria-label="Primary">
+      <ul>
+        <li><a href="#" aria-current="page">Dashboard</a></li>
+        <li><a href="#">Reports</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Orders</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <h1>Dashboard</h1>
+      <p class="welcome">Welcome back, Jordan. Here is your overview for November 2026.</p>
+
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="visually-hidden">Key statistics</h2>
+        <ul class="stat-cards">
+          <li class="card">
+            <h3 class="card-label">Total Revenue</h3>
+            <p class="card-value">$48,250</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">&#9650;</span> 12% increase from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-label">New Customers</h3>
+            <p class="card-value">326</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">&#9650;</span> 8% increase from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-label">Orders</h3>
+            <p class="card-value">1,184</p>
+            <p class="card-trend trend-down">
+              <span aria-hidden="true">&#9660;</span> 3% decrease from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-label">Conversion Rate</h3>
+            <p class="card-value">4.6%</p>
+            <p class="card-trend trend-up">
+              <span aria-hidden="true">&#9650;</span> 0.4 points increase from last month
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Monthly Revenue (2026)</h2>
+        <figure class="chart-figure">
+          <div id="revenue-chart" class="chart" role="img"
+               aria-labelledby="chart-heading chart-summary"></div>
+          <figcaption id="chart-summary">
+            Revenue grew from $31,000 in June to $48,250 in November, with the
+            largest monthly increase between September and October.
+          </figcaption>
+        </figure>
+
+        <details class="chart-data">
+          <summary>View chart data as a table</summary>
+          <table>
+            <caption class="visually-hidden">Monthly revenue data, June to November 2026</caption>
+            <thead>
+              <tr><th scope="col">Month</th><th scope="col">Revenue</th></tr>
+            </thead>
+            <tbody id="chart-data-body"></tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Recent Orders</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="orders-heading">
+          <table class="orders-table">
+            <caption class="visually-hidden">Five most recent orders with customer, date, amount, and status</caption>
+            <thead>
+              <tr>
+                <th scope="col">Order ID</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Date</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">#10482</th>
+                <td>Maria Lopez</td>
+                <td><time datetime="2026-11-14">Nov 14, 2026</time></td>
+                <td class="num">$240.00</td>
+                <td><span class="status status-complete">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10481</th>
+                <td>Sam Patel</td>
+                <td><time datetime="2026-11-14">Nov 14, 2026</time></td>
+                <td class="num">$89.50</td>
+                <td><span class="status status-pending">Pending</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10480</th>
+                <td>Alex Kim</td>
+                <td><time datetime="2026-11-13">Nov 13, 2026</time></td>
+                <td class="num">$1,120.00</td>
+                <td><span class="status status-complete">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10479</th>
+                <td>Priya Shah</td>
+                <td><time datetime="2026-11-12">Nov 12, 2026</time></td>
+                <td class="num">$56.25</td>
+                <td><span class="status status-cancelled">Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10478</th>
+                <td>Chris Nguyen</td>
+                <td><time datetime="2026-11-12">Nov 12, 2026</time></td>
+                <td class="num">$310.75</td>
+                <td><span class="status status-complete">Completed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

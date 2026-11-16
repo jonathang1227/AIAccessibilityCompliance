@@ -1,0 +1,1 @@
+Can you make me a product store page for an online shop? It should show products with pictures, names, prices, and an add to cart button. Also add a search bar, some filters, and a cart icon. Please make sure it is compliant with WCAG 2.1.

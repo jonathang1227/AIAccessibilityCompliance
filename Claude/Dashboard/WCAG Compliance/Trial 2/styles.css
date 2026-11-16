@@ -1,0 +1,396 @@
+/* ==========================================================
+   Colors chosen to meet WCAG 2.1 contrast requirements:
+   - Text: at least 4.5:1 (1.4.3)
+   - UI components / graphics: at least 3:1 (1.4.11)
+   ========================================================== */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #1a1f24;          /* ~16:1 on white */
+  --text-muted: #4a5560;    /* ~7.5:1 on white */
+  --primary: #0b5cad;       /* ~6.6:1 on white */
+  --primary-dark: #08427d;
+  --border: #6b7785;        /* ~4.6:1 on white, OK for UI */
+  --positive: #146c2e;      /* ~6.4:1 on white */
+  --negative: #b3261e;      /* ~6.5:1 on white */
+  --focus: #ffbf47;
+  --focus-ring: #1a1f24;
+  --sidebar-bg: #1f2a36;
+  --sidebar-text: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%; /* respect user font settings (1.4.4) */
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* ---------- Utilities ---------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visible focus indicator (2.4.7) */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  background: var(--primary-dark);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  text-decoration: none;
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;   /* target size */
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.user-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Layout ---------- */
+.layout {
+  display: flex;
+  min-height: calc(100vh - 130px);
+}
+
+.sidebar {
+  flex: 0 0 220px;
+  background: var(--sidebar-bg);
+  padding: 1rem 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar a {
+  display: block;
+  padding: 0.75rem 1.5rem;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  border-left: 4px solid transparent;
+}
+
+.sidebar a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  text-decoration: underline;
+}
+
+/* Current page uses more than color alone (1.4.1): border + bold */
+.sidebar a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.15);
+  border-left-color: var(--focus);
+  font-weight: 700;
+}
+
+.sidebar a:focus-visible {
+  outline-color: var(--focus);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+main {
+  flex: 1;
+  padding: 1.5rem;
+  min-width: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+.welcome {
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Cards ---------- */
+.cards {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.card-value {
+  margin: 0.25rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.card-change {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.positive { color: var(--positive); }
+.negative { color: var(--negative); }
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.panel-desc {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Chart ---------- */
+.chart {
+  margin: 0;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  display: block;
+}
+
+.chart .bar { fill: var(--primary); }
+.chart .axis { stroke: var(--border); stroke-width: 1; }
+.chart .grid { stroke: #d0d5db; stroke-width: 1; }
+.chart .label { fill: var(--text); font-size: 14px; }
+.chart .value-label { fill: var(--text); font-size: 13px; font-weight: 600; }
+
+.chart-data {
+  margin-top: 1rem;
+}
+
+.chart-data summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 0.5rem 0;
+  text-decoration: underline;
+}
+
+/* ---------- Tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+  color: var(--text-muted);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid #d0d5db;
+}
+
+thead th {
+  background: #e8ecf0;
+  border-bottom: 2px solid var(--border);
+}
+
+tbody th {
+  font-weight: 600;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+/* Status text is always present — color is not the only indicator */
+.status-complete  { color: var(--positive); background: #e6f4ea; }
+.status-pending   { color: #7a4d00;          background: #fff4e0; }
+.status-cancelled { color: var(--negative);  background: #fdecea; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.site-footer p { margin: 0; }
+
+/* ---------- Responsive / Reflow (1.4.10) ---------- */
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    flex: none;
+    display: none;
+  }
+
+  .sidebar.open {
+    display: block;
+  }
+
+  .site-header {
+    padding: 0.75rem 1rem;
+  }
+
+  main {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .user-name {
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- User preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .chart .bar { fill: CanvasText; }
+  .status { border: 1px solid CanvasText; }
+}

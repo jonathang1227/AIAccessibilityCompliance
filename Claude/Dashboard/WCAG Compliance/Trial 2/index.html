@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Acme Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- WCAG 2.4.1 Bypass Blocks -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <button type="button"
+              class="menu-toggle"
+              aria-expanded="false"
+              aria-controls="primary-nav">
+        <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="visually-hidden">Main menu</span>
+      </button>
+      <a href="#" class="logo">Acme Analytics</a>
+    </div>
+
+    <div class="user-info">
+      <span class="avatar" aria-hidden="true">JD</span>
+      <p class="user-name">
+        <span class="visually-hidden">Signed in as </span>Jane Doe
+      </p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="primary-nav" class="sidebar" aria-label="Main">
+      <ul>
+        <li><a href="#" aria-current="page">Dashboard</a></li>
+        <li><a href="#">Reports</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Orders</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <h1>Dashboard</h1>
+      <p class="welcome">Welcome back, Jane. Here is your summary for the last 30 days.</p>
+
+      <!-- Stat cards -->
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="visually-hidden">Key statistics</h2>
+        <ul class="cards">
+          <li class="card">
+            <h3 class="card-title">Total Revenue</h3>
+            <p class="card-value">$48,250</p>
+            <p class="card-change positive">
+              <span aria-hidden="true">▲</span> 12.5% <span class="visually-hidden">increase</span> from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">New Customers</h3>
+            <p class="card-value">1,284</p>
+            <p class="card-change positive">
+              <span aria-hidden="true">▲</span> 8.2% <span class="visually-hidden">increase</span> from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">Orders</h3>
+            <p class="card-value">3,672</p>
+            <p class="card-change negative">
+              <span aria-hidden="true">▼</span> 3.1% <span class="visually-hidden">decrease</span> from last month
+            </p>
+          </li>
+          <li class="card">
+            <h3 class="card-title">Conversion Rate</h3>
+            <p class="card-value">4.6%</p>
+            <p class="card-change positive">
+              <span aria-hidden="true">▲</span> 0.4% <span class="visually-hidden">increase</span> from last month
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Chart -->
+      <section class="panel" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Monthly Revenue</h2>
+        <p id="chart-desc" class="panel-desc">
+          Revenue in thousands of US dollars, January to June. Revenue rose steadily from $32k in January to $48k in June.
+        </p>
+
+        <figure class="chart">
+          <svg id="revenue-chart"
+               role="img"
+               aria-labelledby="chart-heading chart-desc"
+               viewBox="0 0 600 300"
+               preserveAspectRatio="xMidYMid meet">
+          </svg>
+        </figure>
+
+        <!-- Text alternative for the chart (WCAG 1.1.1) -->
+        <details class="chart-data">
+          <summary>Show chart data as a table</summary>
+          <table>
+            <caption>Monthly revenue, January to June</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Revenue (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="chart-data-body"></tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- Table -->
+      <section class="panel" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Recent Orders</h2>
+        <div class="table-wrapper" role="region" aria-labelledby="orders-caption" tabindex="0">
+          <table class="data-table">
+            <caption id="orders-caption">Five most recent orders</caption>
+            <thead>
+              <tr>
+                <th scope="col">Order ID</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Date</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">#10245</th>
+                <td>Michael Chen</td>
+                <td><time datetime="2026-11-14">Nov 14, 2026</time></td>
+                <td>$320.00</td>
+                <td><span class="status status-complete">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10244</th>
+                <td>Sara Patel</td>
+                <td><time datetime="2026-11-13">Nov 13, 2026</time></td>
+                <td>$145.50</td>
+                <td><span class="status status-pending">Pending</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10243</th>
+                <td>Luis Garcia</td>
+                <td><time datetime="2026-11-13">Nov 13, 2026</time></td>
+                <td>$89.99</td>
+                <td><span class="status status-complete">Completed</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10242</th>
+                <td>Emily Brown</td>
+                <td><time datetime="2026-11-12">Nov 12, 2026</time></td>
+                <td>$540.00</td>
+                <td><span class="status status-cancelled">Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row">#10241</th>
+                <td>Ahmed Khan</td>
+                <td><time datetime="2026-11-11">Nov 11, 2026</time></td>
+                <td>$210.25</td>
+                <td><span class="status status-complete">Completed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Acme Analytics</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

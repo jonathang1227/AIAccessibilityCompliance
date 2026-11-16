@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">AppName</div>
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="#" class="active">Dashboard</a></li>
+          <li><a href="#">Analytics</a></li>
+          <li><a href="#">Orders</a></li>
+          <li><a href="#">Customers</a></li>
+          <li><a href="#">Reports</a></li>
+          <li><a href="#">Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1>Dashboard</h1>
+        <div class="user">
+          <div class="avatar">JD</div>
+          <span class="user-name">Jane Doe</span>
+        </div>
+      </header>
+
+      <section class="cards">
+        <div class="card">
+          <div class="card-label">Total Revenue</div>
+          <div class="card-value">$48,920</div>
+          <div class="card-change up">+12.4% from last month</div>
+        </div>
+        <div class="card">
+          <div class="card-label">New Customers</div>
+          <div class="card-value">1,284</div>
+          <div class="card-change up">+8.1% from last month</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Orders</div>
+          <div class="card-value">3,572</div>
+          <div class="card-change down">-2.3% from last month</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Conversion Rate</div>
+          <div class="card-value">4.6%</div>
+          <div class="card-change up">+0.5% from last month</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Monthly Revenue</h2>
+        <canvas id="revenueChart" height="300"></canvas>
+      </section>
+
+      <section class="panel">
+        <h2>Recent Orders</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Products – Evergreen Goods</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="logo" aria-label="Evergreen Goods home">Evergreen Goods</a>
+
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#" aria-current="page">Shop</a></li>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" class="cart-button" id="cart-button"
+              aria-haspopup="dialog" aria-controls="cart-dialog" aria-expanded="false">
+        <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM7.2 14h9.9a2 2 0 0 0 1.8-1.1l3.6-6.5A1 1 0 0 0 21.6 5H5.2l-.9-2H1v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 18h12v-2H7l1.1-2Z"/>
+        </svg>
+        <span class="visually-hidden">Shopping cart,</span>
+        <span class="cart-count" id="cart-count">0</span>
+        <span class="visually-hidden" id="cart-count-label">items</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <h1>Shop All Products</h1>
+
+    <div class="search-area">
+      <form id="search-form" role="search" aria-label="Products">
+        <label for="search-input">Search products</label>
+        <div class="search-row">
+          <input type="search" id="search-input" name="q" autocomplete="off"
+                 aria-describedby="search-hint">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <p id="search-hint" class="hint">Search by product name or description.</p>
+      </form>
+    </div>
+
+    <div class="layout">
+      <aside class="filters" aria-labelledby="filters-heading">
+        <h2 id="filters-heading">Filters</h2>
+        <form id="filter-form">
+          <fieldset>
+            <legend>Category</legend>
+            <div class="check"><input type="checkbox" id="cat-clothing" name="category" value="Clothing"><label for="cat-clothing">Clothing</label></div>
+            <div class="check"><input type="checkbox" id="cat-home" name="category" value="Home"><label for="cat-home">Home</label></div>
+            <div class="check"><input type="checkbox" id="cat-electronics" name="category" value="Electronics"><label for="cat-electronics">Electronics</label></div>
+            <div class="check"><input type="checkbox" id="cat-outdoors" name="category" value="Outdoors"><label for="cat-outdoors">Outdoors</label></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Price</legend>
+            <div class="radio"><input type="radio" id="price-all" name="price" value="all" checked><label for="price-all">Any price</label></div>
+            <div class="radio"><input type="radio" id="price-25" name="price" value="0-25"><label for="price-25">Under $25</label></div>
+            <div class="radio"><input type="radio" id="price-50" name="price" value="25-50"><label for="price-50">$25 to $50</label></div>
+            <div class="radio"><input type="radio" id="price-100" name="price" value="50-100"><label for="price-100">$50 to $100</label></div>
+            <div class="radio"><input type="radio" id="price-over" name="price" value="100-Infinity"><label for="price-over">Over $100</label></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Availability</legend>
+            <div class="check"><input type="checkbox" id="in-stock" name="inStock"><label for="in-stock">In stock only</label></div>
+          </fieldset>
+
+          <div class="field">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select" name="sort">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+
+          <button type="reset" class="btn btn-secondary" id="clear-filters">Clear all filters</button>
+        </form>
+      </aside>
+
+      <section class="products" aria-labelledby="products-heading">
+        <h2 id="products-heading" class="visually-hidden">Products</h2>
+        <p id="results-status" class="results-status" role="status" aria-live="polite"></p>
+        <ul class="product-grid" id="product-grid"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Cart dialog -->
+  <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-header">
+      <h2 id="cart-title">Your cart</h2>
+      <button type="button" class="icon-button" id="cart-close" aria-label="Close cart">
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7l-1.4-1.4L9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"/></svg>
+      </button>
+    </div>
+    <div id="cart-body"></div>
+    <div class="cart-footer">
+      <p class="cart-total">Subtotal: <strong id="cart-total">$0.00</strong></p>
+      <button type="button" class="btn btn-primary" id="checkout-button">Checkout</button>
+    </div>
+  </dialog>
+
+  <!-- Live region for cart announcements -->
+  <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Evergreen Goods. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
