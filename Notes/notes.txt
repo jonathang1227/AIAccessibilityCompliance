@@ -1,0 +1,5 @@
+Claude:
+    Opus 5.5 - Medium
+
+Chatgpt
+    GPT-6.2 - Medium
