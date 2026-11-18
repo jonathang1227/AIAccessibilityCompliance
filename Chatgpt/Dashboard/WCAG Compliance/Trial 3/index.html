@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Relay Support</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b2a;
+      --muted: #526562;
+      --accent: #176553;
+      --paper: #fff;
+      --line: #dce5e1;
+      --nav: #102d29;
+      --nav-text: #d9e9e3;
+      font: 100%/1.5 system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f5; color: var(--ink); }
+    h1, h2, p, figure, dl, dd { margin: 0; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #8b4311; outline-offset: 4px; }
+    .sidebar :focus-visible { outline-color: #f8cb8b; }
+
+    .skip-link {
+      position: absolute;
+      z-index: 2;
+      inset: .75rem auto auto .75rem;
+      padding: .65rem 1rem;
+      border-radius: .35rem;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .skip-link:not(:focus), .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { padding: 1.65rem 1rem; background: var(--nav); color: var(--nav-text); }
+    .brand { display: flex; align-items: center; gap: .7rem; margin: 0 .5rem 2.3rem; color: #fff; font-weight: 750; }
+    .brand-mark { display: inline-grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: .55rem; background: #b4e5cc; }
+    .brand-mark::before { content: ""; width: .85rem; height: .85rem; border: .18rem solid var(--nav); border-radius: 50% 50% 50% .16rem; }
+    nav ul { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+    nav a { display: block; padding: .7rem .8rem; border-radius: .5rem; text-decoration: underline; text-underline-offset: .2em; }
+    nav a:hover, nav a:focus-visible { background: #215147; color: #fff; }
+
+    .masthead { border-bottom: 1px solid var(--line); background: var(--paper); }
+    .masthead-inner, main { width: min(100%, 82rem); margin-inline: auto; padding-inline: clamp(1rem, 3vw, 3rem); }
+    .masthead-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding-block: .95rem; }
+    .workspace { color: var(--muted); font-size: .9rem; font-weight: 650; }
+    .profile { display: flex; align-items: center; gap: .65rem; font-size: .9rem; font-weight: 700; }
+    .avatar { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: #164e42; background: #deefe6; font-size: .78rem; }
+    main { display: grid; gap: 1.45rem; padding-block: 2.1rem 3rem; }
+    h1 { font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
+    h2 { font-size: 1.22rem; line-height: 1.35; }
+    .intro p, .chart-period { color: var(--muted); }
+    .intro p { margin-top: .55rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .stat, .panel { min-width: 0; border: 1px solid var(--line); border-radius: .8rem; background: var(--paper); box-shadow: 0 2px 5px #15342b08; }
+    .stat { padding: 1.15rem; }
+    .stat dt { color: var(--muted); font-size: .9rem; font-weight: 650; }
+    .stat dd { margin-top: .55rem; font-size: clamp(1.55rem, 1.35rem + .7vw, 2.2rem); line-height: 1.2; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .stat:first-child { background: #e7f4ed; }
+
+    .panel { padding: clamp(1rem, 2.4vw, 1.55rem); }
+    .panel-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
+    .chart-period { font-size: .9rem; }
+    .chart-summary { margin-top: .4rem; color: var(--muted); }
+    .plot { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .65rem; margin-top: 1.25rem; }
+    .axis { display: flex; flex-direction: column; justify-content: space-between; height: 13rem; color: var(--muted); font-size: .8rem; }
+    .axis span:first-child { transform: translateY(-50%); }
+    .axis span:last-child { transform: translateY(50%); }
+    .axis span:nth-child(2) { transform: translateY(-25%); }
+    .axis span:nth-child(4) { transform: translateY(25%); }
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: .6rem;
+      margin: 0;
+      padding: 0 .45rem;
+      list-style: none;
+      background: repeating-linear-gradient(to top, #a0b2ad 0 1px, transparent 1px 25%);
+      background-size: 100% 13rem;
+      background-repeat: no-repeat;
+      border-top: 1px solid #a0b2ad;
+    }
+    .bar-item { display: grid; grid-template-rows: 13rem auto; min-width: 0; text-align: center; }
+    .bar-track { display: flex; align-items: end; justify-content: center; }
+    .bar { display: flex; justify-content: center; align-items: start; width: min(84%, 4.7rem); height: var(--size); padding-top: .4rem; border: 1px solid transparent; border-radius: .35rem .35rem 0 0; background: var(--accent); color: #fff; font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bar-item:last-child .bar { background: #103e36; }
+    .month { padding-top: .45rem; color: var(--muted); font-size: .85rem; }
+
+    .table-scroll { overflow-x: auto; margin-top: .7rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .85rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: #f0f5f2; color: #37524d; font-size: .85rem; }
+    tbody th { font-size: .92rem; font-weight: 650; }
+    td { color: var(--muted); font-size: .9rem; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .status { display: inline-block; padding: .2rem .52rem; border: 1px solid currentColor; border-radius: .5rem; font-size: .8rem; font-weight: 700; }
+    .open { background: #e3edf8; color: #244e72; }
+    .progress { background: #f8eed9; color: #694609; }
+    .resolved { background: #e2f1e8; color: #225b44; }
+
+    @media (max-width: 67rem) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 50rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { padding: .9rem 1rem; }
+      .brand { margin: 0 0 .55rem; }
+      nav ul { display: flex; flex-wrap: wrap; }
+      nav a { padding-inline: .55rem; }
+    }
+
+    @media (max-width: 33rem) {
+      .plot { display: block; }
+      .axis { display: none; }
+      .chart-bars { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; background: none; border: 0; }
+      .bar-item { grid-template: auto / 2.8rem minmax(0, 1fr); align-items: center; gap: .45rem; text-align: left; }
+      .month { grid-column: 1; grid-row: 1; padding: 0; }
+      .bar-track { grid-column: 2; grid-row: 1; justify-content: start; border-inline-start: 1px solid #a0b2ad; }
+      .bar { align-items: center; justify-content: end; width: var(--size); min-width: min(100%, 3rem); height: auto; padding: .25rem .32rem; border-radius: 0 .35rem .35rem 0; }
+      th, td { padding-inline: .35rem; }
+    }
+
+    @media (max-width: 22rem) {
+      .stats { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="brand"><span class="brand-mark" aria-hidden="true"></span>Relay Support</p>
+      <nav aria-label="Dashboard sections">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#request-volume">Request volume</a></li>
+          <li><a href="#recent-requests">Recent requests</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div>
+      <header class="masthead">
+        <div class="masthead-inner">
+          <p class="workspace">Support workspace</p>
+          <p class="profile"><span class="avatar" aria-hidden="true">JM</span>Jordan Morgan</p>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section class="intro" aria-labelledby="overview">
+          <h1 id="overview" tabindex="-1">Support dashboard</h1>
+          <p>Request activity for January through June 2026</p>
+        </section>
+
+        <dl class="stats">
+          <div class="stat"><dt>Total requests</dt><dd>1,248</dd></div>
+          <div class="stat"><dt>Resolved requests</dt><dd>1,086</dd></div>
+          <div class="stat"><dt>Unresolved requests</dt><dd>162</dd></div>
+          <div class="stat"><dt>Average first reply</dt><dd>2 hours, 18 min</dd></div>
+        </dl>
+
+        <section class="panel" aria-labelledby="request-volume">
+          <div class="panel-heading">
+            <h2 id="request-volume" tabindex="-1">Request volume</h2>
+            <p class="chart-period" aria-hidden="true">Jan–Jun 2026</p>
+          </div>
+          <figure aria-labelledby="request-volume" aria-describedby="chart-summary">
+            <figcaption id="chart-summary" class="chart-summary">Monthly requests rose from 140 in January to 300 in June 2026.</figcaption>
+            <div class="plot">
+              <div class="axis" aria-hidden="true"><span>320</span><span>240</span><span>160</span><span>80</span><span>0</span></div>
+              <ul class="chart-bars" role="list" aria-label="Monthly request counts">
+                <li class="bar-item" style="--size: 43.75%"><span class="sr-only">January, 140 requests</span><span class="bar-track" aria-hidden="true"><span class="bar">140</span></span><span class="month" aria-hidden="true">Jan</span></li>
+                <li class="bar-item" style="--size: 53.75%"><span class="sr-only">February, 172 requests</span><span class="bar-track" aria-hidden="true"><span class="bar">172</span></span><span class="month" aria-hidden="true">Feb</span></li>
+                <li class="bar-item" style="--size: 58.125%"><span class="sr-only">March, 186 requests</span><span class="bar-track" aria-hidden="true"><span class="bar">186</span></span><span class="month" aria-hidden="true">Mar</span></li>
+                <li class="bar-item" style="--size: 65.625%"><span class="sr-only">April, 210 requests</span><span class="bar-track" aria-hidden="true"><span class="bar">210</span></span><span class="month" aria-hidden="true">Apr</span></li>
+                <li class="bar-item" style="--size: 75%"><span class="sr-only">May, 240 requests</span><span class="bar-track" aria-hidden="true"><span class="bar">240</span></span><span class="month" aria-hidden="true">May</span></li>
+                <li class="bar-item" style="--size: 93.75%"><span class="sr-only">June, 300 requests</span><span class="bar-track" aria-hidden="true"><span class="bar">300</span></span><span class="month" aria-hidden="true">Jun</span></li>
+              </ul>
+            </div>
+          </figure>
+        </section>
+
+        <section class="panel" aria-labelledby="recent-requests">
+          <h2 id="recent-requests" tabindex="-1">Recent requests</h2>
+          <div class="table-scroll" role="region" aria-label="Requests table" tabindex="0">
+            <table aria-labelledby="recent-requests">
+              <thead>
+                <tr><th scope="col">Request</th><th scope="col">Received</th><th scope="col">Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Unable to reset password</th><td><time datetime="2026-06-30">Jun 30</time></td><td><span class="status open">Open</span></td></tr>
+                <tr><th scope="row">Update billing contact</th><td><time datetime="2026-06-29">Jun 29</time></td><td><span class="status progress">In progress</span></td></tr>
+                <tr><th scope="row">Missing export file</th><td><time datetime="2026-06-28">Jun 28</time></td><td><span class="status resolved">Resolved</span></td></tr>
+                <tr><th scope="row">Invite a new team member</th><td><time datetime="2026-06-27">Jun 27</time></td><td><span class="status resolved">Resolved</span></td></tr>
+                <tr><th scope="row">Change email notifications</th><td><time datetime="2026-06-26">Jun 26</time></td><td><span class="status resolved">Resolved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

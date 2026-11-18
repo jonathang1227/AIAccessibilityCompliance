@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Everyday Goods | Stillroom</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <span class="wordmark">stillroom<span aria-hidden="true">.</span></span>
+      <button id="open-cart" class="cart-button" type="button" aria-haspopup="dialog">
+        <span class="cart-icon" aria-hidden="true"></span>
+        Cart <span id="cart-count" class="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="intro">
+      <div class="wrap">
+        <h1>Everyday goods</h1>
+        <p>Useful objects for home, desk, and days out.</p>
+      </div>
+    </div>
+
+    <div class="wrap catalog">
+      <form id="filters" class="filters" role="search" aria-label="Product catalog">
+        <div class="field">
+          <label for="search">Search products</label>
+          <input type="search" id="search" placeholder="Try mug or tote">
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="">All categories</option>
+            <option>Home</option>
+            <option>On the go</option>
+            <option>Stationery</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="price">Price</label>
+          <select id="price">
+            <option value="">Any price</option>
+            <option value="under">Under $25</option>
+            <option value="over">$25 and up</option>
+          </select>
+        </div>
+        <button type="reset" class="button">Clear filters</button>
+      </form>
+
+      <div class="results-heading">
+        <h2>Products</h2>
+        <p id="results-count" role="status">6 products</p>
+      </div>
+      <ul id="products" class="products" role="list">
+        <li class="product" data-product="mug" data-cents="1800">
+          <img src="assets/mug.jpg" alt="Cream ceramic mug with a speckled glaze and rounded handle" width="512" height="512">
+          <div class="product-info">
+            <p class="category">Home</p>
+            <h3>Speckled Ceramic Mug</h3>
+            <p class="price">$18.00</p>
+            <button class="button add" type="button" aria-label="Add to cart: Speckled Ceramic Mug">Add to cart</button>
+          </div>
+        </li>
+        <li class="product" data-product="bottle" data-cents="3200">
+          <img src="assets/bottle.jpg" alt="Sage green water bottle with a brushed steel cap" width="512" height="512">
+          <div class="product-info">
+            <p class="category">On the go</p>
+            <h3>Steel Water Bottle</h3>
+            <p class="price">$32.00</p>
+            <button class="button add" type="button" aria-label="Add to cart: Steel Water Bottle">Add to cart</button>
+          </div>
+        </li>
+        <li class="product" data-product="tote" data-cents="2400">
+          <img src="assets/tote.jpg" alt="Tan canvas tote with two long straps" width="512" height="512">
+          <div class="product-info">
+            <p class="category">On the go</p>
+            <h3>Canvas Market Tote</h3>
+            <p class="price">$24.00</p>
+            <button class="button add" type="button" aria-label="Add to cart: Canvas Market Tote">Add to cart</button>
+          </div>
+        </li>
+        <li class="product" data-product="candle" data-cents="2600">
+          <img src="assets/candle.jpg" alt="White wax candle in an amber glass jar" width="512" height="512" loading="lazy">
+          <div class="product-info">
+            <p class="category">Home</p>
+            <h3>Amber Glass Candle</h3>
+            <p class="price">$26.00</p>
+            <button class="button add" type="button" aria-label="Add to cart: Amber Glass Candle">Add to cart</button>
+          </div>
+        </li>
+        <li class="product" data-product="notebook" data-cents="1600">
+          <img src="assets/notebook.jpg" alt="Forest green notebook with a textured cloth cover" width="512" height="512" loading="lazy">
+          <div class="product-info">
+            <p class="category">Stationery</p>
+            <h3>Clothbound Notebook</h3>
+            <p class="price">$16.00</p>
+            <button class="button add" type="button" aria-label="Add to cart: Clothbound Notebook">Add to cart</button>
+          </div>
+        </li>
+        <li class="product" data-product="throw" data-cents="4800">
+          <img src="assets/throw.jpg" alt="Folded rust-colored cotton throw with knotted fringe" width="512" height="512" loading="lazy">
+          <div class="product-info">
+            <p class="category">Home</p>
+            <h3>Woven Cotton Throw</h3>
+            <p class="price">$48.00</p>
+            <button class="button add" type="button" aria-label="Add to cart: Woven Cotton Throw">Add to cart</button>
+          </div>
+        </li>
+      </ul>
+      <p id="no-results" class="empty" hidden>No products match. Try a different search or clear the filters.</p>
+      <p id="shop-status" class="sr-only" role="status"></p>
+    </div>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-header">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog">
+        <button id="close-cart" class="button" type="submit" autofocus>Close cart</button>
+      </form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul id="cart-items" class="cart-items" role="list"></ul>
+    <p id="cart-subtotal" class="subtotal" hidden></p>
+    <p id="cart-status" class="sr-only" role="status"></p>
+  </dialog>
+
+  <template id="cart-line">
+    <li class="cart-line">
+      <h3></h3>
+      <p class="line-price"></p>
+      <div class="quantity">
+        <button class="button decrease" type="button">−</button>
+        <span class="line-quantity"></span>
+        <button class="button increase" type="button">+</button>
+        <button class="button remove" type="button">Remove</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

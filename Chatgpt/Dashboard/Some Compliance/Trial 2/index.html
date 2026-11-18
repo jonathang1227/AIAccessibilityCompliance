@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview | Fieldwork</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #17241e;
+      background: #f4f6f3;
+      --muted: #4f6056;
+      --line: #dbe3db;
+      --green: #235941;
+      --dark: #152b22;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #25674d; outline-offset: 4px; }
+    .sidebar :focus-visible { outline-color: #c9ead5; }
+    .skip {
+      position: absolute;
+      z-index: 2;
+      top: .75rem;
+      left: .75rem;
+      padding: .75rem 1rem;
+      background: white;
+      border-radius: .4rem;
+      transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+    .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { background: var(--dark); color: #fff; padding: 2rem 1.25rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; margin: 0 .5rem 3rem; font-size: 1.2rem; font-weight: 700; }
+    .mark { display: grid; place-items: center; width: 2rem; height: 2rem; background: #c8e8d3; border-radius: .55rem; }
+    .mark::before { content: ""; width: .9rem; height: .9rem; border: .22rem solid var(--dark); border-radius: .6rem .6rem .6rem .15rem; transform: rotate(-20deg); }
+    nav ul { display: grid; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+    nav a { display: block; padding: .75rem .9rem; color: #e1ece4; font-size: .94rem; text-decoration: none; border-radius: .5rem; }
+    nav a:hover { background: #2c493c; text-decoration: underline; }
+    nav a[href="#overview"] { background: #c8e8d3; color: var(--dark); font-weight: 700; }
+    main { min-width: 0; width: min(100%, 82rem); margin-inline: auto; padding: 2rem clamp(1rem, 4vw, 3.5rem) 3rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.65rem; }
+    h1, h2, figure, dl, dd { margin: 0; }
+    h1 { font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -.045em; }
+    h2 { font-size: 1.2rem; letter-spacing: -.02em; }
+    .account { display: flex; align-items: center; gap: .65rem; font-weight: 650; }
+    .avatar { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; background: #dcebe1; color: #204f3a; border-radius: 50%; font-size: .8rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; }
+    .stat, .panel { background: white; border: 1px solid var(--line); border-radius: .85rem; }
+    .stat { padding: 1.15rem; }
+    .stat:first-child { background: #e1efe5; border-color: #c5dfcd; }
+    dt { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    dd { margin-top: .4rem; font-size: 2rem; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+    .panel { margin-top: 1.25rem; padding: 1.25rem; }
+    .section-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1rem; }
+    .period { color: var(--muted); font-size: .88rem; }
+    .chart { display: grid; grid-template-columns: 2rem minmax(0, 1fr); grid-template-rows: 11rem auto; column-gap: .6rem; }
+    .scale { position: relative; font-size: .75rem; color: var(--muted); text-align: right; }
+    .scale span { position: absolute; right: 0; top: var(--position); transform: translateY(-50%); }
+    .plot { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; }
+    .gridlines { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+    .gridlines span { border-top: 1px solid var(--line); }
+    .bar { position: relative; width: 58%; max-width: 3.4rem; height: var(--height); justify-self: center; background: var(--green); border-radius: .35rem .35rem 0 0; }
+    .bar span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: .18rem; color: #254234; font-size: .75rem; font-weight: 650; }
+    .days { grid-column: 2; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-top: .55rem; text-align: center; font-size: .75rem; color: var(--muted); }
+    .table-panel { padding-bottom: .35rem; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+    th, td { padding: .72rem .7rem; border-bottom: 1px solid var(--line); }
+    thead { background: #eef3ef; color: #394c40; }
+    tbody th { font-weight: 600; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .status { display: inline-block; border-radius: 1rem; padding: .2rem .55rem; white-space: nowrap; font-size: .8rem; font-weight: 600; }
+    .done { background: #e0efe5; color: #225039; }
+    .progress { background: #f9edd4; color: #664b19; }
+    .review { background: #e9eaf6; color: #434474; }
+
+    @media (max-width: 52rem) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { padding: .9rem 1rem; }
+      .brand { margin: 0 0 .65rem; }
+      nav ul { display: flex; flex-wrap: wrap; }
+      nav a { padding: .6rem .7rem; }
+    }
+    @media (max-width: 32rem) {
+      .panel { padding-inline: .8rem; }
+      .chart { column-gap: .3rem; }
+      th, td { padding-inline: .5rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="brand"><span class="mark" aria-hidden="true"></span>Fieldwork</p>
+      <nav aria-label="Dashboard">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#activity">Task activity</a></li>
+          <li><a href="#projects">Projects</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main id="overview" tabindex="-1">
+      <header class="page-header">
+        <h1>Overview</h1>
+        <div class="account"><span class="avatar" aria-hidden="true">AM</span>Alex Morgan</div>
+      </header>
+
+      <dl class="stats" aria-label="Workspace statistics">
+        <div class="stat"><dt>Active projects</dt><dd>12</dd></div>
+        <div class="stat"><dt>Tasks completed this week</dt><dd>48</dd></div>
+        <div class="stat"><dt>Tasks in review</dt><dd>8</dd></div>
+        <div class="stat"><dt>Team members</dt><dd>16</dd></div>
+      </dl>
+
+      <section id="activity" class="panel" aria-labelledby="activity-title" tabindex="-1">
+        <div class="section-header">
+          <h2 id="activity-title">Tasks completed by day</h2>
+          <span class="period">November 9–15, 2026</span>
+        </div>
+        <div class="chart" role="img" aria-label="Tasks completed November 9 to 15. Monday 4, Tuesday 7, Wednesday 6, Thursday 10, Friday 8, Saturday 9, Sunday 4. Total 48.">
+          <div class="scale" aria-hidden="true">
+            <span style="--position: 0%">12</span><span style="--position: 25%">9</span>
+            <span style="--position: 50%">6</span><span style="--position: 75%">3</span>
+            <span style="--position: 100%">0</span>
+          </div>
+          <div class="plot" aria-hidden="true">
+            <div class="gridlines"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="bar" style="--height: 33.333%"><span>4</span></div>
+            <div class="bar" style="--height: 58.333%"><span>7</span></div>
+            <div class="bar" style="--height: 50%"><span>6</span></div>
+            <div class="bar" style="--height: 83.333%"><span>10</span></div>
+            <div class="bar" style="--height: 66.667%"><span>8</span></div>
+            <div class="bar" style="--height: 75%"><span>9</span></div>
+            <div class="bar" style="--height: 33.333%"><span>4</span></div>
+          </div>
+          <div class="days" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        </div>
+      </section>
+
+      <section id="projects" class="panel table-panel" aria-labelledby="projects-title" tabindex="-1">
+        <div class="section-header"><h2 id="projects-title">Recent projects</h2></div>
+        <div class="table-scroll" role="region" aria-label="Project table" tabindex="0">
+          <table aria-labelledby="projects-title">
+            <thead>
+              <tr><th scope="col">Project</th><th scope="col">Owner</th><th scope="col">Due date</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Client onboarding</th><td>Jordan Lee</td><td><time datetime="2026-11-18">Nov 18, 2026</time></td><td><span class="status progress">In progress</span></td></tr>
+              <tr><th scope="row">Reporting refresh</th><td>Sam Rivera</td><td><time datetime="2026-11-20">Nov 20, 2026</time></td><td><span class="status review">In review</span></td></tr>
+              <tr><th scope="row">Help center update</th><td>Priya Shah</td><td><time datetime="2026-11-23">Nov 23, 2026</time></td><td><span class="status progress">In progress</span></td></tr>
+              <tr><th scope="row">Workspace audit</th><td>Casey Chen</td><td><time datetime="2026-11-25">Nov 25, 2026</time></td><td><span class="status done">Complete</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

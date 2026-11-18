@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview">Storefront</a>
+    <nav aria-label="Dashboard">
+      <a href="#overview">Overview</a>
+      <a href="#revenue">Revenue</a>
+      <a href="#orders">Orders</a>
+    </nav>
+  </aside>
+
+  <main id="overview">
+    <header class="page-header">
+      <h1>Dashboard</h1>
+      <div class="profile"><span aria-hidden="true">AM</span> Alex Morgan</div>
+    </header>
+
+    <section class="stats" aria-label="June statistics">
+      <article class="card stat">
+        <h2>Revenue</h2>
+        <p>$24,800</p>
+        <small>June sales</small>
+      </article>
+      <article class="card stat">
+        <h2>Orders</h2>
+        <p>310</p>
+        <small>June orders</small>
+      </article>
+      <article class="card stat">
+        <h2>Average order</h2>
+        <p>$80.00</p>
+        <small>June average</small>
+      </article>
+    </section>
+
+    <section class="card panel" id="revenue">
+      <h2>Monthly revenue</h2>
+      <p class="subtitle">January–June · USD</p>
+      <div class="chart" role="img" aria-label="Bar chart of monthly revenue. January: $12,400. February: $15,200. March: $14,000. April: $19,600. May: $21,200. June: $24,800.">
+        <div class="chart-scale" aria-hidden="true">
+          <span>$30k</span><span>$20k</span><span>$10k</span><span>$0</span>
+        </div>
+        <div class="chart-columns" aria-hidden="true">
+          <div><span class="bar" style="--height: 41.33%" title="January: $12,400"></span><span class="month">Jan</span></div>
+          <div><span class="bar" style="--height: 50.67%" title="February: $15,200"></span><span class="month">Feb</span></div>
+          <div><span class="bar" style="--height: 46.67%" title="March: $14,000"></span><span class="month">Mar</span></div>
+          <div><span class="bar" style="--height: 65.33%" title="April: $19,600"></span><span class="month">Apr</span></div>
+          <div><span class="bar" style="--height: 70.67%" title="May: $21,200"></span><span class="month">May</span></div>
+          <div><span class="bar" style="--height: 82.67%" title="June: $24,800"></span><span class="month">Jun</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" id="orders">
+      <h2 id="orders-heading">Recent orders</h2>
+      <div class="table-scroll">
+        <table aria-labelledby="orders-heading">
+          <thead>
+            <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">#1048</th><td>Jordan Lee</td><td>Jun 30</td><td><span class="status paid">Paid</span></td><td>$96.00</td></tr>
+            <tr><th scope="row">#1047</th><td>Taylor Reed</td><td>Jun 29</td><td><span class="status pending">Pending</span></td><td>$72.50</td></tr>
+            <tr><th scope="row">#1046</th><td>Casey Patel</td><td>Jun 28</td><td><span class="status paid">Paid</span></td><td>$124.00</td></tr>
+            <tr><th scope="row">#1045</th><td>Jamie Chen</td><td>Jun 28</td><td><span class="status paid">Paid</span></td><td>$58.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

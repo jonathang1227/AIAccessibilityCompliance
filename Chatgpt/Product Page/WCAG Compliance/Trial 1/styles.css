@@ -1,0 +1,185 @@
+:root {
+  color-scheme: light;
+  --ink: #222a23;
+  --muted: #4d574e;
+  --background: #fbfaf6;
+  --panel: #fff;
+  --tint: #e4eadc;
+  --green: #294637;
+  --green-dark: #193226;
+  --edge: #6c786e;
+  --line: #d7ddd3;
+  --focus: #174c99;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--background);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button, input, select { min-block-size: 2.75rem; }
+input, select, button { max-inline-size: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.15; }
+
+:focus-visible, #main:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--panel);
+}
+#main:focus { outline-offset: -3px; }
+
+.sr-only, .skip-link:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link:focus {
+  position: absolute;
+  z-index: 1;
+  inset: 0.5rem auto auto 0.5rem;
+  padding: 0.65rem 1rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.shell { inline-size: min(100% - 2rem, 72rem); margin-inline: auto; }
+.site-header { background: var(--panel); border-block-end: 1px solid var(--line); }
+.header-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.wordmark, h1, h2, h3 { font-family: Georgia, serif; }
+.wordmark { color: var(--green); font-size: 1.85rem; font-weight: 700; letter-spacing: -0.025em; }
+.wordmark > span { color: #805035; }
+.intro { padding-block: clamp(2rem, 5.5vw, 4.5rem); background: var(--tint); }
+.intro h1 { font-size: clamp(2.5rem, 1.65rem + 3.2vw, 4.5rem); letter-spacing: -0.04em; }
+.intro p { margin-block-start: 0.7rem; color: var(--muted); font-size: 1.125rem; }
+.catalog { padding-block: 2rem 3rem; }
+.catalog h2, .dialog-header h2 { font-size: 2rem; }
+
+#catalog-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 1rem;
+  margin-block-start: 1.15rem;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+.field, .search-controls { display: grid; gap: 0.35rem; min-inline-size: 0; }
+.search-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+.field label { font-size: 0.9375rem; font-weight: 650; }
+input, select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.primary, .secondary, .cart-toggle {
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  color: var(--ink);
+  background: var(--panel);
+  font-weight: 650;
+}
+.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.secondary:hover, .cart-toggle:hover { background: var(--tint); }
+.cart-toggle { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+.cart-count { min-inline-size: 1.5em; padding-inline: 0.28em; border-radius: 1em; background: var(--tint); }
+.cart-icon {
+  position: relative;
+  inline-size: 1em;
+  block-size: 0.68em;
+  margin: 0 0.13em 0.24em 0.15em;
+  border: 2px solid currentColor;
+  border-radius: 0.12em 0.12em 0.25em 0.18em;
+  transform: skew(-9deg);
+}
+.cart-icon::before, .cart-icon::after { content: ""; position: absolute; }
+.cart-icon::before { inset: -0.27em auto auto -0.32em; inline-size: 0.34em; border-block-start: 2px solid currentColor; }
+.cart-icon::after {
+  inset: auto auto -0.38em 0.01em;
+  inline-size: 0.22em;
+  block-size: 0.22em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0.52em 0;
+}
+
+.results { color: var(--muted); margin-block: 1.25rem 0.85rem; overflow-wrap: anywhere; }
+.product-grid, .cart-list { list-style: none; margin: 0; padding: 0; }
+.product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.product-grid:empty { display: none; }
+.product-card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--panel);
+}
+.product-image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--tint);
+}
+.product-details { display: flex; flex: 1; flex-direction: column; align-items: start; gap: 0.4rem; padding: 1.15rem; }
+.category { color: var(--muted); font-size: 0.875rem; }
+.product-card h3 { font-size: 1.5rem; }
+.price { margin-block-end: 0.55rem; font-weight: 650; }
+.add { inline-size: 100%; margin-block-start: auto; }
+
+dialog {
+  inline-size: min(32rem, 100% - 2rem);
+  max-block-size: calc(100% - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(15 25 19 / 62%); }
+.dialog-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem; margin-block-end: 1rem; }
+.cart-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.75rem; border-block-end: 1px solid var(--line); }
+.cart-item-name { font-weight: 700; }
+.subtotal { margin-block-start: 1rem; font-weight: 700; }
+
+@media (max-width: 59rem) {
+  #catalog-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-field { grid-column: 1 / -1; }
+  #catalog-form > .secondary { justify-self: start; grid-column: 1 / -1; }
+}
+@media (max-width: 48rem) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 33rem) {
+  #catalog-form, .product-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 20rem) {
+  .search-controls { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop home essentials | Field & Form</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to products</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <span class="wordmark">Field <i>&amp;</i> Form</span>
+      <button id="open-cart" class="cart-button" type="button" aria-haspopup="dialog">
+        <span class="cart-icon" aria-hidden="true"></span>
+        Cart <span id="cart-count" class="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title">Home essentials</h1>
+      <p>Natural textures and everyday pieces for your home.</p>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Shop products</h2>
+      <form class="filters" role="search" aria-label="Product catalog">
+        <div class="field">
+          <label for="search">Search products</label>
+          <input type="search" id="search" placeholder="Try “mug” or “linen”">
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="">All categories</option>
+            <option>Kitchen</option>
+            <option>Decor</option>
+            <option>Textiles</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="price">Price</label>
+          <select id="price">
+            <option value="">Any price</option>
+            <option value="under">Under $30</option>
+            <option value="over">$30 and up</option>
+          </select>
+        </div>
+        <button class="secondary" type="reset">Clear filters</button>
+      </form>
+
+      <p id="result-count" class="result-count" role="status"></p>
+      <ul id="products" class="product-grid" role="list"></ul>
+      <p id="empty-results" hidden>No products match your search and filters.</p>
+    </section>
+  </main>
+
+  <template id="product-template">
+    <li class="product-card">
+      <div class="product-photo"><img src="product-photos.png" width="1536" height="1024" alt=""></div>
+      <div class="product-info">
+        <p class="product-category"></p>
+        <div class="product-heading">
+          <h3></h3>
+          <p class="product-price"></p>
+        </div>
+        <button class="primary add-button" type="button">Add to cart</button>
+      </div>
+    </li>
+  </template>
+
+  <p id="cart-status" class="sr-only" role="status"></p>
+  <dialog id="cart-dialog" aria-labelledby="cart-title">
+    <div class="dialog-heading">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog">
+        <button id="close-cart" class="secondary" autofocus>Close</button>
+      </form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul id="cart-items" class="cart-items" role="list"></ul>
+    <p id="cart-total" class="cart-total" hidden></p>
+  </dialog>
+
+  <template id="cart-item-template">
+    <li class="cart-item">
+      <div>
+        <strong class="cart-item-name"></strong>
+        <p class="cart-item-detail"></p>
+      </div>
+      <button class="secondary remove-button" type="button">Remove</button>
+    </li>
+  </template>
+</body>
+</html>

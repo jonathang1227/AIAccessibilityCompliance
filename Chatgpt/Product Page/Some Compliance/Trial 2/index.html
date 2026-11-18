@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop home goods | Field &amp; Form</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #232d25;
+      --muted: #515a50;
+      --paper: #faf8f3;
+      --green: #264332;
+      --line: #d8d7ce;
+      font: 1rem/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #8b3e22; outline-offset: 4px; }
+    .wrap { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip {
+      position: absolute;
+      z-index: 1;
+      padding: .75rem 1rem;
+      background: white;
+      color: var(--ink);
+      transform: translateY(-150%);
+    }
+    .skip:focus { transform: translateY(.5rem); }
+    .site-header { background: #fffdf8; border-bottom: 1px solid var(--line); }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding-block: .85rem;
+    }
+    .brand { font: 700 clamp(1.2rem, 4vw, 1.65rem)/1.2 Georgia, serif; }
+    .button {
+      min-height: 44px;
+      padding: .55rem .85rem;
+      border: 1px solid var(--green);
+      border-radius: .4rem;
+      background: var(--green);
+      color: white;
+      font-weight: 650;
+    }
+    .button:hover { background: #172e21; }
+    .button.secondary { color: var(--green); background: transparent; }
+    .button.secondary:hover { background: #e7ede3; }
+    .cart-trigger { display: inline-flex; align-items: center; gap: .5rem; }
+    .cart-icon {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+      position: relative;
+      background:
+        linear-gradient(currentColor, currentColor) left .15rem / .3rem 1.5px no-repeat,
+        radial-gradient(circle, currentColor 1.25px, transparent 1.6px) .35rem .92rem / .25rem .25rem no-repeat,
+        radial-gradient(circle, currentColor 1.25px, transparent 1.6px) .86rem .92rem / .25rem .25rem no-repeat;
+    }
+    .cart-icon::before {
+      content: "";
+      position: absolute;
+      inset: .32rem .02rem .42rem .3rem;
+      border: 1.5px solid currentColor;
+      border-radius: .08rem .08rem .18rem .18rem;
+      transform: skewX(-9deg);
+    }
+    .cart-icon::after {
+      content: "";
+      position: absolute;
+      inset: .16rem auto auto .22rem;
+      width: 1.5px;
+      height: .67rem;
+      background: currentColor;
+      transform: rotate(-14deg);
+    }
+    .intro { padding-block: clamp(2rem, 6vw, 4.25rem) 1.75rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font: 400 clamp(2.5rem, 7vw, 5rem)/1.05 Georgia, serif; letter-spacing: -.035em; }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+      background: #eeeee5;
+      border-radius: .6rem;
+    }
+    .filters label { display: block; margin-bottom: .3rem; font-weight: 650; }
+    .filters input, .filters select {
+      width: 100%;
+      min-height: 44px;
+      padding: .5rem .65rem;
+      border: 1px solid #747b71;
+      border-radius: .35rem;
+      background: #fffdf9;
+      color: var(--ink);
+    }
+    .results { color: var(--muted); margin-block: 1.25rem .8rem; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(.9rem, 2vw, 1.5rem);
+      list-style: none;
+      padding: 0;
+      margin: 0 0 3rem;
+    }
+    .product {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      background: #fffdf8;
+    }
+    .product[hidden] { display: none; }
+    .photo { aspect-ratio: 1; position: relative; overflow: hidden; background: #e9e0d1; }
+    .photo img {
+      display: block;
+      position: absolute;
+      width: 300%;
+      max-width: none;
+      height: 200%;
+      left: var(--x, 0%);
+      top: var(--y, 0%);
+    }
+    .product-info { display: flex; flex: 1; flex-direction: column; padding: 1rem; }
+    .category { margin-bottom: .2rem; color: var(--muted); font-size: .875rem; }
+    .product h2 { font: 700 1.35rem/1.2 Georgia, serif; margin-bottom: .75rem; }
+    .buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: auto; }
+    .price { font-weight: 700; }
+    dialog {
+      width: min(33rem, calc(100% - 2rem));
+      max-height: calc(100% - 2rem);
+      padding: clamp(1rem, 5vw, 1.7rem);
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    dialog::backdrop { background: rgb(23 38 28 / 65%); }
+    .cart-heading, .cart-row, .cart-total {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .65rem;
+    }
+    .cart-heading h2 { font: 700 1.65rem/1.15 Georgia, serif; }
+    .cart-items { margin: .75rem 0; padding: 0; list-style: none; }
+    .cart-row { padding-block: .65rem; border-bottom: 1px solid var(--line); }
+    .cart-row strong { display: block; }
+    .cart-total { font-weight: 700; }
+
+    @media (max-width: 52rem) {
+      .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 36rem) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search { grid-column: 1 / -1; }
+    }
+    @media (max-width: 29rem) {
+      .products, .filters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#catalog">Skip to products</a>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <span class="brand">Field &amp; Form</span>
+      <button class="button secondary cart-trigger" id="open-cart" type="button" aria-haspopup="dialog">
+        <span class="cart-icon" aria-hidden="true"></span>
+        <span id="cart-label">Cart (0)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap" id="catalog" tabindex="-1">
+    <div class="intro"><h1>Shop home goods</h1></div>
+    <div class="filters" role="search" aria-label="Product catalog">
+      <div class="search">
+        <label for="search">Search products</label>
+        <input id="search" type="search" placeholder="Search by product name">
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="">All categories</option>
+          <option>Kitchen</option>
+          <option>Decor</option>
+          <option>Textiles</option>
+        </select>
+      </div>
+      <div>
+        <label for="price">Price</label>
+        <select id="price">
+          <option value="">Any price</option>
+          <option value="under">Under $30</option>
+          <option value="over">$30 and up</option>
+        </select>
+      </div>
+    </div>
+    <p class="results" id="results" role="status"></p>
+    <ul id="products" class="products"></ul>
+    <p class="sr-only" id="cart-status" role="status"></p>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-heading">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog"><button type="submit" class="button secondary" autofocus>Close cart</button></form>
+    </div>
+    <ul id="cart-items" class="cart-items"></ul>
+    <p id="cart-empty">Your cart is empty.</p>
+    <div id="cart-total" class="cart-total" aria-live="polite"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+  </dialog>
+
+  <template id="product-template">
+    <li class="product">
+      <div class="photo"><img src="product-photos.png" alt=""></div>
+      <div class="product-info">
+        <p class="category"></p>
+        <h2></h2>
+        <div class="buy">
+          <p class="price"></p>
+          <button type="button" class="button">Add to cart</button>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <template id="cart-item-template">
+    <li class="cart-row">
+      <div><strong></strong><span></span></div>
+      <button type="button" class="button secondary">Remove</button>
+    </li>
+  </template>
+
+  <script>
+    const products = [
+      { name: 'Stoneware Mug', category: 'Kitchen', cents: 1800, alt: 'Speckled sage green mug with a curved handle' },
+      { name: 'Ribbed Ceramic Vase', category: 'Decor', cents: 3400, alt: 'Tall cream vase with vertical ridges' },
+      { name: 'Cotton Throw', category: 'Textiles', cents: 4800, alt: 'Folded olive green throw with fringed ends' },
+      { name: 'Amber Glass Candle', category: 'Decor', cents: 2400, alt: 'Unlit candle in a low amber glass jar' },
+      { name: 'Seagrass Basket', category: 'Decor', cents: 3600, alt: 'Round woven basket with two loop handles' },
+      { name: 'Linen Napkins', category: 'Kitchen', cents: 2600, alt: 'Stack of folded rust-colored linen napkins' }
+    ];
+    const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const formatPrice = cents => currency.format(cents / 100);
+    const cart = new Map();
+    const search = document.getElementById('search');
+    const category = document.getElementById('category');
+    const price = document.getElementById('price');
+    const results = document.getElementById('results');
+    const catalog = document.getElementById('products');
+    const productTemplate = document.getElementById('product-template');
+    const cartButton = document.getElementById('open-cart');
+    const cartLabel = document.getElementById('cart-label');
+    const cartStatus = document.getElementById('cart-status');
+    const dialog = document.getElementById('cart');
+    const cartItems = document.getElementById('cart-items');
+    const cartItemTemplate = document.getElementById('cart-item-template');
+    const emptyCart = document.getElementById('cart-empty');
+    const subtotal = document.getElementById('subtotal');
+
+    const cards = products.map((product, index) => {
+      const card = productTemplate.content.firstElementChild.cloneNode(true);
+      const photo = card.querySelector('img');
+      photo.alt = product.alt;
+      photo.style.setProperty('--x', `${-100 * (index % 3)}%`);
+      photo.style.setProperty('--y', `${-100 * Math.floor(index / 3)}%`);
+      card.querySelector('.category').textContent = product.category;
+      card.querySelector('h2').textContent = product.name;
+      card.querySelector('.price').textContent = formatPrice(product.cents);
+
+      const add = card.querySelector('button');
+      add.setAttribute('aria-label', `Add to cart: ${product.name}`);
+      add.addEventListener('click', () => {
+        cart.set(product, (cart.get(product) || 0) + 1);
+        const count = renderCart();
+        cartStatus.textContent = `${product.name} added. ${count} ${count === 1 ? 'item' : 'items'} in cart.`;
+      });
+      catalog.append(card);
+      return card;
+    });
+
+    function filterCatalog() {
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      let shown = 0;
+      products.forEach((product, index) => {
+        const matchesSearch = terms.every(term => product.name.toLowerCase().includes(term));
+        const matchesCategory = !category.value || product.category === category.value;
+        const matchesPrice = !price.value || (price.value === 'under' ? product.cents < 3000 : product.cents >= 3000);
+        const visible = matchesSearch && matchesCategory && matchesPrice;
+        cards[index].hidden = !visible;
+        if (visible) shown++;
+      });
+      results.textContent = shown === 0 ? 'No products match your search and filters.' :
+        `${shown} ${shown === 1 ? 'product' : 'products'}`;
+    }
+
+    function renderCart() {
+      let count = 0;
+      let total = 0;
+      cartItems.replaceChildren();
+
+      for (const [product, quantity] of cart) {
+        const linePrice = quantity * product.cents;
+        count += quantity;
+        total += linePrice;
+
+        const row = cartItemTemplate.content.firstElementChild.cloneNode(true);
+        row.querySelector('strong').textContent = product.name;
+        row.querySelector('span').textContent = `Quantity ${quantity} · ${formatPrice(linePrice)}`;
+        const remove = row.querySelector('button');
+        remove.setAttribute('aria-label', `Remove ${product.name} from cart`);
+        remove.addEventListener('click', () => {
+          const index = Array.from(cart.keys()).indexOf(product);
+          cart.delete(product);
+          renderCart();
+          const remaining = cartItems.querySelectorAll('button');
+          const nextControl = remaining[Math.min(index, remaining.length - 1)] || dialog.querySelector('[autofocus]');
+          nextControl.focus();
+        });
+        cartItems.append(row);
+      }
+
+      cartItems.hidden = count === 0;
+      emptyCart.hidden = count !== 0;
+      subtotal.textContent = formatPrice(total);
+      cartLabel.textContent = `Cart (${count})`;
+      return count;
+    }
+
+    search.addEventListener('input', filterCatalog);
+    category.addEventListener('change', filterCatalog);
+    price.addEventListener('change', filterCatalog);
+    cartButton.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('close', () => cartButton.focus());
+    filterCatalog();
+    renderCart();
+  </script>
+</body>
+</html>

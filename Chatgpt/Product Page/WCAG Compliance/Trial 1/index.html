@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Home Goods | Stillroom</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-content">
+      <span class="wordmark">Stillroom<span aria-hidden="true">.</span></span>
+      <button class="cart-toggle" id="open-cart" type="button" aria-haspopup="dialog">
+        <span class="cart-icon" aria-hidden="true"></span>
+        <span>Cart</span>
+        <span class="cart-count"><span id="cart-count">0</span><span class="sr-only" id="cart-count-unit"> items</span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="intro">
+      <div class="shell">
+        <h1>Shop home goods</h1>
+        <p>Ceramics, textiles, and accents for everyday living.</p>
+      </div>
+    </div>
+
+    <section class="shell catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Products</h2>
+      <form id="catalog-form" role="search" aria-label="Product catalog">
+        <div class="search-field field">
+          <label for="query">Search products</label>
+          <div class="search-controls">
+            <input id="query" type="search" name="query">
+            <button class="primary" type="submit">Search</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="">All categories</option>
+            <option value="Ceramics">Ceramics</option>
+            <option value="Textiles">Textiles</option>
+            <option value="Accents">Accents</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="price">Price</label>
+          <select id="price" name="price">
+            <option value="">Any price</option>
+            <option value="under">Under $30</option>
+            <option value="over">$30 and up</option>
+          </select>
+        </div>
+        <button class="secondary" type="reset">Clear search and filters</button>
+      </form>
+      <p class="results" id="results" role="status" aria-atomic="true"></p>
+      <ul class="product-grid" id="products" role="list"></ul>
+      <noscript><p>Enable JavaScript to browse products and use the cart.</p></noscript>
+    </section>
+  </main>
+
+  <p class="sr-only" id="shop-status" role="status" aria-atomic="true"></p>
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="dialog-header">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog"><button class="secondary" type="submit" autofocus>Close cart</button></form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul class="cart-list" id="cart-items" role="list" aria-label="Cart items"></ul>
+    <p class="subtotal" id="subtotal" hidden></p>
+    <p class="sr-only" id="cart-status" role="status" aria-atomic="true"></p>
+  </dialog>
+
+  <template id="product-card">
+    <li class="product-card">
+      <div class="product-details">
+        <p class="category"></p>
+        <h3></h3>
+        <p class="price"></p>
+        <button type="button" class="primary add">Add to cart</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

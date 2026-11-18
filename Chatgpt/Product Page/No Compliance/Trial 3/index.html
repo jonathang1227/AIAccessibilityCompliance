@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldwork Shop</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f5ef;
+      --ink: #232821;
+      --muted: #5d6359;
+      --line: #dedfd4;
+      --green: #263d31;
+      --lime: #dceaa7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+    .site-header { background: var(--green); color: white; }
+    .header-inner {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-size: 1.45rem; font-weight: 750; letter-spacing: -.06em; }
+    .cart-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 9px 7px 13px;
+      background: transparent;
+      color: white;
+      border: 1px solid #819084;
+      border-radius: 24px;
+    }
+    .cart-icon {
+      width: 17px;
+      height: 17px;
+      position: relative;
+      border: 2px solid currentColor;
+      border-top: 0;
+      border-radius: 0 0 3px 3px;
+      transform: scale(.95);
+      margin: 3px 2px 5px 4px;
+    }
+    .cart-icon::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: -5px;
+      width: 5px;
+      height: 6px;
+      border-top: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      border-radius: 0 3px 0 0;
+    }
+    .cart-icon::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      left: 1px;
+      bottom: -6px;
+      background: currentColor;
+      border-radius: 50%;
+      box-shadow: 9px 0 currentColor;
+    }
+    .cart-count {
+      display: grid;
+      place-items: center;
+      min-width: 25px;
+      height: 25px;
+      padding-inline: 4px;
+      border-radius: 24px;
+      background: var(--lime);
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 750;
+    }
+
+    main { padding-block: clamp(40px, 6vw, 76px) 72px; }
+    h1 {
+      margin: 0 0 30px;
+      font: normal clamp(3.5rem, 10vw, 6.75rem)/.94 Georgia, serif;
+      letter-spacing: -.075em;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) minmax(150px, 190px) minmax(150px, 190px);
+      gap: 12px;
+      padding-block: 20px;
+      border-block: 1px solid var(--line);
+    }
+    .filters label { display: grid; gap: 5px; font-size: .85rem; font-weight: 650; }
+    .filters input, .filters select {
+      width: 100%;
+      min-height: 45px;
+      padding: 8px 12px;
+      border: 1px solid #c9ccbf;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 450;
+      font-size: .95rem;
+    }
+    .result-count { margin: 17px 0; color: var(--muted); font-size: .9rem; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .product-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .product-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: #e8e4d9;
+    }
+    .product-details { padding: 16px; }
+    .product-category { margin: 0 0 5px; color: var(--muted); font-size: .8rem; }
+    .product-title { margin: 0; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.3; }
+    .product-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .price { font-weight: 700; }
+    .add-button {
+      padding: 8px 13px;
+      color: white;
+      background: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 6px;
+      font-size: .85rem;
+      font-weight: 650;
+    }
+    .add-button:hover { background: #395747; }
+    .add-button[data-added] { background: var(--lime); color: var(--green); }
+    .empty { grid-column: 1 / -1; margin: 0; padding: 24px 0; }
+
+    dialog {
+      width: min(440px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      margin: auto 14px auto auto;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgb(12 19 14 / 55%); }
+    .cart-heading, .cart-row, .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .cart-heading h2 { margin: 0; font: 2rem Georgia, serif; }
+    .cart-heading button, .cart-row button {
+      padding: 5px 9px;
+      background: white;
+      color: var(--green);
+      border: 1px solid #c9ccbf;
+      border-radius: 5px;
+    }
+    .cart-items { margin: 12px 0 0; padding: 0; list-style: none; }
+    .cart-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .cart-row small { display: block; margin-top: 3px; color: var(--muted); }
+    .cart-total { margin: 16px 0 0; font-weight: 750; }
+
+    @media (max-width: 820px) {
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-field { grid-column: 1 / -1; }
+    }
+    @media (max-width: 440px) {
+      .wrap { width: calc(100% - 28px); }
+      .product-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <span class="brand">Fieldwork Shop</span>
+      <button class="cart-trigger" id="open-cart" type="button">
+        <span class="cart-icon" aria-hidden="true"></span>
+        Cart <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Shop</h1>
+    <div class="filters">
+      <label class="search-field">
+        Search
+        <input id="search" type="search" placeholder="Search products">
+      </label>
+      <label>
+        Category
+        <select id="category">
+          <option value="">All categories</option>
+          <option>Electronics</option>
+          <option>Accessories</option>
+          <option>Footwear</option>
+        </select>
+      </label>
+      <label>
+        Price
+        <select id="price">
+          <option value="">Any price</option>
+          <option value="under-50">Under $50</option>
+          <option value="50-to-100">$50 to $100</option>
+          <option value="over-100">Over $100</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="result-count" id="result-count" role="status"></p>
+    <div class="product-grid" id="products"></div>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-heading">
+      <h2 id="cart-title">Shopping cart</h2>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul class="cart-items" id="cart-items"></ul>
+    <p class="cart-total"><span>Subtotal</span><span id="subtotal">$0.00</span></p>
+  </dialog>
+
+  <script>
+    const products = [
+      { id: 'headphones', name: 'Studio Wireless Headphones', category: 'Electronics', price: 8900 },
+      { id: 'sneakers', name: 'Canvas Court Sneakers', category: 'Footwear', price: 6400 },
+      { id: 'watch', name: 'Classic Analog Watch', category: 'Accessories', price: 7200 },
+      { id: 'camera', name: 'Pocket Digital Camera', category: 'Electronics', price: 12900 },
+      { id: 'backpack', name: 'Canvas Daypack', category: 'Accessories', price: 4800 },
+      { id: 'sunglasses', name: 'Tortoiseshell Sunglasses', category: 'Accessories', price: 3400 }
+    ];
+
+    const search = document.querySelector('#search');
+    const category = document.querySelector('#category');
+    const price = document.querySelector('#price');
+    const grid = document.querySelector('#products');
+    const resultCount = document.querySelector('#result-count');
+    const cart = document.querySelector('#cart');
+    const cartCount = document.querySelector('#cart-count');
+    const cartItems = document.querySelector('#cart-items');
+    const emptyCart = document.querySelector('#empty-cart');
+    const subtotal = document.querySelector('#subtotal');
+    const quantities = new Map();
+    const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+    function formatPrice(cents) {
+      return currency.format(cents / 100);
+    }
+
+    function matchesPrice(cents) {
+      switch (price.value) {
+        case 'under-50': return cents < 5000;
+        case '50-to-100': return cents >= 5000 && cents <= 10000;
+        case 'over-100': return cents > 10000;
+        default: return true;
+      }
+    }
+
+    function renderProducts() {
+      const query = search.value.trim().toLowerCase();
+      const matches = products.filter(product =>
+        product.name.toLowerCase().includes(query) &&
+        (!category.value || product.category === category.value) &&
+        matchesPrice(product.price)
+      );
+
+      resultCount.textContent = matches.length === 1 ? '1 product' : `${matches.length} products`;
+      grid.innerHTML = matches.map(product => `
+        <article class="product-card">
+          <img src="images/${product.id}.jpg" alt="${product.name}">
+          <div class="product-details">
+            <p class="product-category">${product.category}</p>
+            <h2 class="product-title">${product.name}</h2>
+            <div class="product-actions">
+              <span class="price">${formatPrice(product.price)}</span>
+              <button class="add-button" type="button" data-add="${product.id}">Add to cart</button>
+            </div>
+          </div>
+        </article>
+      `).join('') || '<p class="empty">No products match your search and filters.</p>';
+    }
+
+    function renderCart() {
+      const items = products.filter(product => quantities.has(product.id));
+      let count = 0;
+      let total = 0;
+
+      cartItems.innerHTML = items.map(product => {
+        const quantity = quantities.get(product.id);
+        count += quantity;
+        total += product.price * quantity;
+
+        return `
+          <li class="cart-row">
+            <div>
+              <strong>${product.name}</strong>
+              <small>${quantity} × ${formatPrice(product.price)}</small>
+            </div>
+            <button type="button" data-remove="${product.id}" aria-label="Remove one ${product.name}">Remove</button>
+          </li>
+        `;
+      }).join('');
+
+      emptyCart.hidden = items.length > 0;
+      cartCount.textContent = count;
+      subtotal.textContent = formatPrice(total);
+    }
+
+    search.addEventListener('input', renderProducts);
+    category.addEventListener('change', renderProducts);
+    price.addEventListener('change', renderProducts);
+    document.querySelector('#open-cart').addEventListener('click', () => cart.showModal());
+
+    grid.addEventListener('click', event => {
+      const button = event.target.closest('[data-add]');
+      if (!button) return;
+
+      const id = button.dataset.add;
+      const previousQuantity = quantities.get(id) || 0;
+      quantities.set(id, previousQuantity + 1);
+      renderCart();
+
+      button.textContent = 'Added to cart';
+      button.dataset.added = '';
+      window.setTimeout(() => {
+        button.textContent = 'Add to cart';
+        delete button.dataset.added;
+      }, 900);
+    });
+
+    cartItems.addEventListener('click', event => {
+      const button = event.target.closest('[data-remove]');
+      if (!button) return;
+
+      const id = button.dataset.remove;
+      const quantity = quantities.get(id);
+      if (quantity === 1) {
+        quantities.delete(id);
+      } else {
+        quantities.set(id, quantity - 1);
+      }
+      renderCart();
+      const nextButton = cartItems.querySelector(`[data-remove="${id}"]`) ||
+        cartItems.querySelector('button') || cart.querySelector('button');
+      nextButton.focus();
+    });
+
+    renderProducts();
+  </script>
+</body>
+</html>

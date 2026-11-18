@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shop home goods and everyday accessories at Field &amp; Form.">
+  <title>Shop | Field &amp; Form</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="store.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <p class="wordmark">Field <span>&amp;</span> Form</p>
+      <button class="cart-trigger" id="open-cart" type="button" aria-haspopup="dialog" aria-labelledby="cart-label cart-count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M5 8h14l1 13H4L5 8Z" stroke-linejoin="round"/><path d="M9 10V6a3 3 0 0 1 6 0v4" stroke-linecap="round"/></svg>
+        <span id="cart-label">Cart</span><span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="wrap intro-inner">
+        <div>
+          <h1 id="page-title">Everyday goods</h1>
+          <p>Home essentials and accessories for the everyday.</p>
+        </div>
+        <search class="search-field">
+          <label for="search">Search products</label>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5" stroke-linecap="round"/></svg>
+            <input id="search" type="search" placeholder="Try ‘mug’ or ‘tote’">
+          </div>
+        </search>
+      </div>
+    </section>
+
+    <section class="wrap catalog" aria-labelledby="catalog-title">
+      <div class="catalog-toolbar">
+        <div>
+          <h2 id="catalog-title">Shop the collection</h2>
+          <p class="result-count" id="result-count" role="status"></p>
+        </div>
+        <div class="filters">
+          <div>
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="">All categories</option>
+              <option>Home</option>
+              <option>Accessories</option>
+              <option>Stationery</option>
+            </select>
+          </div>
+          <div>
+            <label for="price">Price</label>
+            <select id="price">
+              <option value="">Any price</option>
+              <option value="under-25">Under $25</option>
+              <option value="25-and-up">$25 and up</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <ul class="product-grid" id="products" role="list"></ul>
+      <div class="empty" id="no-results" hidden>
+        <p>Try another search or reset the filters.</p>
+        <button class="button" type="button" id="reset-filters">Clear search and filters</button>
+      </div>
+      <p class="sr-only" id="store-status" role="status"></p>
+      <noscript><p>Enable JavaScript to browse products and use the cart.</p></noscript>
+    </section>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-header">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog"><button class="close-cart" type="submit" autofocus>Close</button></form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul class="cart-items" id="cart-items" role="list"></ul>
+    <div class="cart-total" id="cart-total" hidden>
+      <span>Subtotal</span>
+      <strong id="subtotal"></strong>
+    </div>
+    <p class="sr-only" id="cart-status" role="status"></p>
+  </dialog>
+</body>
+</html>

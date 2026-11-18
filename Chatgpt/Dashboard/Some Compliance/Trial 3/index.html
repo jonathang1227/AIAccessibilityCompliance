@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview | Northline</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #172d2b;
+      background: #f6f7f2;
+      --muted: #4c625d;
+      --line: #dbe4de;
+      --green: #176753;
+      --nav: #112f2c;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #a9440a; outline-offset: 4px; }
+    .sidebar :focus-visible { outline-color: #e4fda8; }
+    .skip-link { position: absolute; inset-block-start: .75rem; inset-inline-start: .75rem; z-index: 2; padding: .75rem 1rem; background: white; border-radius: .4rem; }
+    .skip-link:not(:focus), .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .dashboard { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { padding: 2rem 1.25rem; color: #fff; background: var(--nav); }
+    .brand { display: flex; gap: .7rem; align-items: center; font-size: 1.2rem; font-weight: 750; margin: 0 0 2.5rem; }
+    .brand-mark { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .65rem; background: #d8f699; color: var(--nav); }
+    nav ul { list-style: none; padding: 0; margin: 0; }
+    nav li + li { margin-top: .35rem; }
+    nav a { display: block; min-height: 44px; padding: .65rem .8rem; text-decoration: none; border-radius: .55rem; color: #eff9f1; }
+    nav a:hover, nav a:focus-visible { background: #28514a; text-decoration: underline; }
+    main { width: min(100%, 78rem); margin-inline: auto; padding: clamp(1rem, 4vw, 3.5rem); }
+    main > section { margin-top: 1.5rem; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1.5rem; }
+    .page-header h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.045em; margin: 0; }
+    .page-header p { margin: .5rem 0 0; color: var(--muted); }
+    .page-header .profile { display: flex; align-items: center; gap: .6rem; margin: 0; color: inherit; font-weight: 650; }
+    .initials { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #e2f0e8; color: #245344; font-size: .8rem; }
+    h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.015em; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .7rem 0 0; }
+    .card, .panel {
+      padding: clamp(1rem, 2vw, 1.5rem);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+    }
+    .card { border-block-start: 3px solid #76a68f; }
+    .card dt { color: var(--muted); font-weight: 600; }
+    .card dd { margin: .2rem 0 0; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.04em; font-weight: 760; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .panel-description { color: var(--muted); margin: .25rem 0 0; }
+    .chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.15rem, 2vw, 1rem); list-style: none; padding: 0; margin: 1.25rem 0 0; }
+    .chart li { display: grid; grid-template-rows: 11rem auto; text-align: center; gap: .5rem; }
+    .track { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: .2rem; border-bottom: 1px solid #829890; }
+    .bar { width: min(75%, 4.75rem); height: var(--bar-height); background: var(--green); border-radius: .4rem .4rem 0 0; }
+    .chart-value { font-size: .85rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .chart-month { color: var(--muted); font-size: .85rem; }
+    .table-wrap { overflow-x: auto; margin-top: .8rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
+    th, td { padding: .7rem .75rem; border-bottom: 1px solid var(--line); }
+    thead th { background: #edf4ef; color: #294c43; white-space: nowrap; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .status { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; background: #e3f3e9; color: #215840; font-size: .82rem; font-weight: 650; }
+    .pending { background: #fff0d1; color: #6e4811; }
+    .refunded { background: #efeaf7; color: #51416a; }
+    @media (max-width: 55rem) {
+      .dashboard { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { padding: .85rem 1rem; }
+      .brand { margin-bottom: .5rem; }
+      nav ul { display: flex; flex-wrap: wrap; gap: .15rem .4rem; }
+      nav li + li { margin-top: 0; }
+    }
+    @media (max-width: 35rem) {
+      .stats { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+      th, td { padding-inline: .55rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#overview">Skip to main content</a>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <p class="brand"><span class="brand-mark" aria-hidden="true">N</span> Northline</p>
+      <nav aria-label="Dashboard">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#stats">Key metrics</a></li>
+          <li><a href="#revenue">Revenue</a></li>
+          <li><a href="#orders">Recent orders</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main id="overview" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <h1>Sales overview</h1>
+          <p>October 2026 overview</p>
+        </div>
+        <p class="profile"><span class="initials" aria-hidden="true">MC</span> Maya Chen</p>
+      </header>
+
+      <section aria-labelledby="stats">
+        <h2 id="stats" tabindex="-1">Key metrics</h2>
+        <dl class="stats">
+          <div class="card"><dt>Revenue</dt><dd>$28,420</dd></div>
+          <div class="card"><dt>Orders placed</dt><dd>348</dd></div>
+          <div class="card"><dt>New customers</dt><dd>96</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-labelledby="revenue">
+        <h2 id="revenue" tabindex="-1">Monthly revenue</h2>
+        <p class="panel-description">May to October 2026, in thousands of US dollars (USD).</p>
+        <ol class="chart" role="list" aria-label="Monthly revenue values">
+          <li>
+            <span class="track"><span class="chart-value"><span class="visually-hidden">May: </span>18.2</span><span class="bar" style="--bar-height: 54.6%" aria-hidden="true"></span></span>
+            <span class="chart-month" aria-hidden="true">May</span>
+          </li>
+          <li>
+            <span class="track"><span class="chart-value"><span class="visually-hidden">June: </span>20.6</span><span class="bar" style="--bar-height: 61.8%" aria-hidden="true"></span></span>
+            <span class="chart-month" aria-hidden="true">Jun</span>
+          </li>
+          <li>
+            <span class="track"><span class="chart-value"><span class="visually-hidden">July: </span>19.7</span><span class="bar" style="--bar-height: 59.1%" aria-hidden="true"></span></span>
+            <span class="chart-month" aria-hidden="true">Jul</span>
+          </li>
+          <li>
+            <span class="track"><span class="chart-value"><span class="visually-hidden">August: </span>24.1</span><span class="bar" style="--bar-height: 72.3%" aria-hidden="true"></span></span>
+            <span class="chart-month" aria-hidden="true">Aug</span>
+          </li>
+          <li>
+            <span class="track"><span class="chart-value"><span class="visually-hidden">September: </span>25.8</span><span class="bar" style="--bar-height: 77.4%" aria-hidden="true"></span></span>
+            <span class="chart-month" aria-hidden="true">Sep</span>
+          </li>
+          <li>
+            <span class="track"><span class="chart-value"><span class="visually-hidden">October: </span>28.4</span><span class="bar" style="--bar-height: 85.2%" aria-hidden="true"></span></span>
+            <span class="chart-month" aria-hidden="true">Oct</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="orders">
+        <h2 id="orders" tabindex="-1">Recent orders</h2>
+        <div class="table-wrap" role="region" aria-label="Order details" tabindex="0">
+          <table aria-labelledby="orders">
+            <thead>
+              <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="amount">Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">#1048</th><td>Jordan Lee</td><td><time datetime="2026-10-30">Oct 30, 2026</time></td><td><span class="status">Paid</span></td><td class="amount">$149.00</td></tr>
+              <tr><th scope="row">#1047</th><td>Sam Rivera</td><td><time datetime="2026-10-29">Oct 29, 2026</time></td><td><span class="status pending">Pending</span></td><td class="amount">$82.50</td></tr>
+              <tr><th scope="row">#1046</th><td>Alex Morgan</td><td><time datetime="2026-10-28">Oct 28, 2026</time></td><td><span class="status">Paid</span></td><td class="amount">$216.00</td></tr>
+              <tr><th scope="row">#1045</th><td>Taylor Park</td><td><time datetime="2026-10-27">Oct 27, 2026</time></td><td><span class="status refunded">Refunded</span></td><td class="amount">$64.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

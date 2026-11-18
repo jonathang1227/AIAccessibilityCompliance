@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shop home goods, carry essentials, and stationery at Juniper Supply.">
+  <title>Shop Essentials | Juniper Supply</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="store.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <span class="wordmark">Juniper <span>Supply</span></span>
+      <button id="open-cart" class="cart-button" type="button" aria-haspopup="dialog">
+        <span class="cart-icon" aria-hidden="true"></span>
+        Cart <span class="cart-count" id="cart-count">0</span><span class="sr-only"> items</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="shop-intro">
+      <div class="shell">
+        <h1>Everyday essentials</h1>
+        <p>Home goods, carry essentials, and stationery.</p>
+      </div>
+    </div>
+
+    <div class="shell shop">
+      <form class="filters" role="search" aria-label="Product catalog">
+        <div class="field search-field">
+          <label for="search">Search products</label>
+          <div class="search-input">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="Try mug or notebook">
+          </div>
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="">All categories</option>
+            <option>Home</option>
+            <option>On the go</option>
+            <option>Stationery</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="price">Price</label>
+          <select id="price">
+            <option value="">Any price</option>
+            <option value="under">Under $25</option>
+            <option value="over">$25 and up</option>
+          </select>
+        </div>
+        <button class="secondary" type="reset">Clear filters</button>
+      </form>
+
+      <p class="result-count" id="result-count" role="status"></p>
+      <ul class="product-grid" id="products" aria-label="Products" role="list"></ul>
+      <noscript><p>Enable JavaScript to browse products and use the cart.</p></noscript>
+    </div>
+  </main>
+
+  <div id="cart-feedback" class="sr-only" role="status"></div>
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="dialog-header">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog">
+        <button class="secondary" id="close-cart" autofocus>Close</button>
+      </form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul id="cart-items" class="cart-items" aria-label="Items in your cart" role="list" hidden></ul>
+    <p id="cart-summary" class="cart-summary" hidden>
+      <span>Subtotal</span>
+      <strong id="subtotal"></strong>
+    </p>
+    <div id="cart-dialog-feedback" class="sr-only" role="status"></div>
+  </dialog>
+
+  <template id="product-card">
+    <li class="product">
+      <div class="product-info">
+        <p class="product-category"></p>
+        <h2></h2>
+        <p class="product-price"></p>
+        <button class="add-button" type="button">
+          Add to cart<span class="sr-only"></span><span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <template id="cart-row">
+    <li class="cart-item">
+      <div>
+        <h3></h3>
+        <p class="line-total"></p>
+      </div>
+      <div class="quantity">
+        <button class="secondary decrease" type="button">−</button>
+        <span class="item-count"></span>
+        <button class="secondary increase" type="button">+</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

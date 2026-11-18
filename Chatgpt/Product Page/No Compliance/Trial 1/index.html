@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop · Still Goods</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="store.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <a class="wordmark" href="index.html">still<span>goods</span></a>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
+      </label>
+      <button type="button" class="cart-toggle" id="open-cart" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.5 13h-17L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span class="cart-label">Cart</span><span id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-heading"><h1>Shop <em>all.</em></h1></div>
+    <div class="shop">
+      <aside class="filters" aria-label="Product filters">
+        <div class="filter-heading">
+          <h2>Filters</h2>
+          <button type="button" id="reset-filters">Reset</button>
+        </div>
+        <fieldset>
+          <legend>Category</legend>
+          <label><input type="radio" name="category" value="all" checked> All products</label>
+          <label><input type="radio" name="category" value="Home"> Home</label>
+          <label><input type="radio" name="category" value="Kitchen"> Kitchen</label>
+          <label><input type="radio" name="category" value="Bags"> Bags</label>
+          <label><input type="radio" name="category" value="Stationery"> Stationery</label>
+        </fieldset>
+        <fieldset>
+          <legend>Price</legend>
+          <label><input type="radio" name="price" value="all" checked> Any price</label>
+          <label><input type="radio" name="price" value="under-25"> Under $25</label>
+          <label><input type="radio" name="price" value="25-to-50"> $25 to $50</label>
+          <label><input type="radio" name="price" value="over-50"> Over $50</label>
+        </fieldset>
+      </aside>
+      <section aria-label="Products">
+        <p class="results" id="results" role="status"></p>
+        <div class="product-grid" id="products"></div>
+        <p class="empty" id="no-results" hidden>No products match your search and filters.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-heading">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog"><button class="close-cart" aria-label="Close cart">×</button></form>
+    </div>
+    <p id="empty-cart">Your cart is empty.</p>
+    <ul id="cart-items"></ul>
+    <div class="subtotal" id="subtotal" hidden><span>Subtotal</span><strong id="cart-total"></strong></div>
+  </dialog>
+  <p class="visually-hidden" id="cart-status" role="status"></p>
+</body>
+</html>

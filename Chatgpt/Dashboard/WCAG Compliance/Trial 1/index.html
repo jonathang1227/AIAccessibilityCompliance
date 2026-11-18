@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Fieldwork</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18283b;
+      --muted: #47576a;
+      --canvas: #f4f7fa;
+      --surface: #fff;
+      --line: #d6e0e8;
+      --sidebar: #13253a;
+      --sidebar-text: #e0ebf5;
+      --accent: #205dc0;
+      --accent-dark: #184a9b;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); }
+    h1, h2, p, dl, dd, figure, ul, ol { margin: 0; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 1.5rem + 1.75vw, 3rem); }
+    h2 { font-size: 1.25rem; }
+
+    :focus {
+      outline: 3px solid var(--accent-dark);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 1rem;
+      inset-inline-start: 1rem;
+      padding: .75rem 1rem;
+      background: var(--surface);
+      color: var(--accent-dark);
+      border-radius: .35rem;
+    }
+
+    .skip-link:not(:focus) { clip-path: inset(50%); }
+    .skip-link:focus { outline-color: #fff; }
+
+    .layout {
+      min-block-size: 100vh;
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 1.75rem 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border-radius: .5rem;
+      background: #cce2ff;
+      color: #162b49;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: .35rem;
+      margin-block-start: 1.75rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .nav-list a {
+      display: flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      padding: .55rem .75rem;
+      border-radius: .4rem;
+      color: inherit;
+      text-underline-offset: .2em;
+    }
+
+    .nav-list a:hover, .nav-list a:focus { background: #294563; }
+    .nav-list a:focus { outline-color: #fff; }
+
+    main {
+      inline-size: 100%;
+      max-inline-size: 76rem;
+      margin-inline: auto;
+      padding: clamp(1rem, 3vw, 3rem);
+    }
+
+    main:focus { outline-offset: -4px; }
+    :target { scroll-margin-block-start: .75rem; }
+
+    .page-header { margin-block-end: 2rem; }
+    .greeting { color: var(--muted); margin-block-start: .5rem; }
+    .dashboard-section + .dashboard-section { margin-block-start: 1.5rem; }
+    .section-heading { margin-block-end: .75rem; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      gap: .75rem;
+    }
+
+    .card, .panel {
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      background: var(--surface);
+    }
+
+    .card { padding: 1rem 1.2rem; border-block-start: .25rem solid var(--accent); }
+    .card dt { color: var(--muted); font-weight: 600; }
+    .card dd { margin-block-start: .25rem; font-size: 1.85rem; font-weight: 750; }
+    .panel { padding: clamp(.75rem, 2.2vw, 1.5rem); }
+    figcaption, caption { color: var(--muted); text-align: start; }
+
+    .chart {
+      display: grid;
+      gap: .75rem;
+      margin-block-start: 1.25rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .chart li {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr) 3.5rem;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .bar-track {
+      display: block;
+      border-radius: .2rem;
+      background: #e8eff7;
+    }
+
+    .bar {
+      display: block;
+      inline-size: var(--share);
+      block-size: .8rem;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+
+    .chart-value {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+
+    table { inline-size: 100%; border-collapse: collapse; }
+    caption { padding-block-end: .75rem; }
+
+    th, td {
+      padding: .75rem .5rem;
+      text-align: start;
+      vertical-align: top;
+      border-block-end: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    thead th { background: #eaf1fa; }
+    tbody th { font-weight: 600; }
+    tbody tr:last-child > * { border-block-end: 0; }
+
+    @media (max-width: 50rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { padding: 1rem; }
+      .nav-list { display: flex; flex-wrap: wrap; margin-block-start: .5rem; }
+    }
+
+    @media (max-width: 28rem) {
+      .chart li { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem; }
+      .bar-track { grid-column: 1 / -1; grid-row: 2; }
+      th, td { padding-inline: .3rem; }
+    }
+
+    @media (forced-colors: active) {
+      .bar { background: CanvasText; forced-color-adjust: none; }
+      .bar-track { border: 1px solid CanvasText; }
+      .nav-list a:focus { outline-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="layout">
+    <header class="sidebar">
+      <p class="brand"><span class="brand-mark" aria-hidden="true">F</span> Fieldwork</p>
+      <nav aria-label="Dashboard sections">
+        <ul class="nav-list" role="list">
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#activity">Weekly activity</a></li>
+          <li><a href="#reports">Recent reports</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <header class="page-header">
+        <h1>Dashboard</h1>
+        <p class="greeting">Welcome, Maya Patel</p>
+      </header>
+
+      <section class="dashboard-section" aria-labelledby="overview">
+        <h2 id="overview" class="section-heading" tabindex="-1">Overview</h2>
+        <dl class="stat-grid">
+          <div class="card"><dt>Active projects</dt><dd>24</dd></div>
+          <div class="card"><dt>Open tasks</dt><dd>38</dd></div>
+          <div class="card"><dt>Tasks completed this week</dt><dd>62</dd></div>
+          <div class="card"><dt>Reports ready</dt><dd>8</dd></div>
+        </dl>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="activity">
+        <h2 id="activity" class="section-heading" tabindex="-1">Weekly activity</h2>
+        <figure class="panel">
+          <figcaption>Tasks completed by weekday. Friday had the most completions.</figcaption>
+          <ol class="chart" role="list">
+            <li><span>Monday</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--share: 50%"></span></span><span class="chart-value">10</span></li>
+            <li><span>Tuesday</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--share: 70%"></span></span><span class="chart-value">14</span></li>
+            <li><span>Wednesday</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--share: 40%"></span></span><span class="chart-value">8</span></li>
+            <li><span>Thursday</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--share: 55%"></span></span><span class="chart-value">11</span></li>
+            <li><span>Friday</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--share: 95%"></span></span><span class="chart-value">19</span></li>
+          </ol>
+        </figure>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="reports">
+        <h2 id="reports" class="section-heading" tabindex="-1">Recent reports</h2>
+        <div class="panel">
+          <table>
+            <caption>Reports updated this week</caption>
+            <thead>
+              <tr><th scope="col">Report</th><th scope="col">Updated</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Project progress</th><td>Friday</td><td>Ready</td></tr>
+              <tr><th scope="row">Team workload</th><td>Thursday</td><td>In review</td></tr>
+              <tr><th scope="row">Task completion</th><td>Wednesday</td><td>Ready</td></tr>
+              <tr><th scope="row">Project schedule</th><td>Monday</td><td>Draft</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

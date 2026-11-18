@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field &amp; Form | Shop</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f6f0;
+      --ink: #25362e;
+      --muted: #5e6459;
+      --line: #dedbd0;
+      --accent: #a34830;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .top { border-bottom: 1px solid var(--line); }
+    .top .wrap { min-height: 76px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { font: bold 25px/1 Georgia, serif; letter-spacing: -.04em; }
+    .cart-toggle { display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 8px; }
+    .cart-icon { width: 19px; height: 12px; border: 1.5px solid currentColor; border-radius: 2px 2px 4px 4px; position: relative; transform: skew(-9deg); margin: 0 2px 4px 4px; }
+    .cart-icon::before { content: ''; position: absolute; top: -4px; left: -6px; width: 5px; border-top: 1.5px solid; }
+    .cart-icon::after { content: ''; position: absolute; bottom: -6px; left: 2px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; box-shadow: 10px 0 currentColor; }
+    .badge { min-width: 26px; padding: 2px 6px; text-align: center; border-radius: 20px; background: var(--ink); color: white; font-size: .8rem; }
+    .intro { padding-block: 48px 32px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font: normal clamp(3rem, 8vw, 5.2rem)/.99 Georgia, serif; letter-spacing: -.055em; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; padding-block: 18px; border-block: 1px solid var(--line); }
+    .search { position: relative; }
+    .search-icon { position: absolute; top: 15px; left: 15px; width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 50%; pointer-events: none; }
+    .search-icon::after { content: ''; position: absolute; width: 6px; height: 1.5px; background: currentColor; transform: rotate(45deg); top: 10px; left: 9px; }
+    input, select { min-width: 0; height: 46px; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; background: #fffdf8; }
+    input { width: 100%; padding: 0 14px 0 39px; }
+    select { padding-inline: 12px 27px; }
+    .results { color: var(--muted); margin: 20px 0 13px; font-size: .875rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-bottom: 56px; }
+    .card { min-width: 0; background: #fffdf8; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .picture { aspect-ratio: 1; background: #ebe0ce url('products.jpg') var(--x) var(--y) / 300% 200% no-repeat; }
+    .details { padding: 16px; }
+    .category { font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .product-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 0 15px; }
+    .product-heading h2 { font: normal 1.35rem/1.2 Georgia, serif; }
+    .price { white-space: nowrap; font-size: .9rem; font-weight: 600; }
+    .add { width: 100%; padding: 9px 12px; border: 1px solid var(--ink); border-radius: 4px; background: transparent; font-size: .875rem; }
+    .add:hover { background: var(--ink); color: white; }
+    .empty { grid-column: 1 / -1; padding: 28px 0; }
+    .empty button { margin-top: 10px; }
+    .text-button { padding: 0; border: 0; background: transparent; color: var(--accent); text-decoration: underline; }
+    dialog { width: min(430px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+    dialog::backdrop { background: #202d26a6; }
+    .cart-heading, .cart-line, .subtotal { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .cart-heading h2 { font: normal 2rem/1.2 Georgia, serif; }
+    .close { border: 0; background: none; font-size: 1.5rem; padding: 2px 8px; }
+    .cart-list { padding: 0; margin: 16px 0; list-style: none; }
+    .cart-line { padding-block: 12px; border-top: 1px solid var(--line); }
+    .cart-line span, .cart-line button { font-size: .84rem; }
+    .subtotal { padding-top: 12px; border-top: 1px solid var(--line); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (max-width: 780px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+    @media (max-width: 540px) {
+      .wrap { width: calc(100% - 32px); }
+      .intro { padding-block: 35px 24px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .search { grid-column: 1 / -1; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="brand">Field &amp; Form</span>
+      <button class="cart-toggle" id="open-cart" type="button">
+        <span class="cart-icon" aria-hidden="true"></span>
+        <span>Cart</span><span class="badge" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro"><h1>Shop home goods</h1></div>
+    <div class="filters">
+      <div class="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
+      </div>
+      <select id="category" aria-label="Category">
+        <option value="">All categories</option>
+        <option>Kitchen</option>
+        <option>Decor</option>
+        <option>Textiles</option>
+      </select>
+      <select id="price" aria-label="Price range">
+        <option value="">All prices</option>
+        <option value="under">Under $30</option>
+        <option value="over">$30 and up</option>
+      </select>
+    </div>
+    <p class="results" id="results" role="status"></p>
+    <div class="grid" id="products"></div>
+    <p class="visually-hidden" id="cart-status" role="status"></p>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-heading">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog"><button class="close" aria-label="Close cart">&times;</button></form>
+    </div>
+    <p id="cart-empty">Your cart is empty.</p>
+    <ul class="cart-list" id="cart-items"></ul>
+    <div class="subtotal" id="cart-summary"><span>Subtotal</span><strong id="cart-total"></strong></div>
+  </dialog>
+
+  <script>
+    const catalog = [
+      { id: 'mug', name: 'Speckled Stoneware Mug', category: 'Kitchen', price: 18, x: 0, y: 0 },
+      { id: 'candle', name: 'Amber Glass Candle', category: 'Decor', price: 26, x: 50, y: 0 },
+      { id: 'cushion', name: 'Olive Linen Cushion', category: 'Textiles', price: 42, x: 100, y: 0 },
+      { id: 'vase', name: 'Terracotta Bud Vase', category: 'Decor', price: 28, x: 0, y: 100 },
+      { id: 'board', name: 'Oak Serving Board', category: 'Kitchen', price: 34, x: 50, y: 100 },
+      { id: 'throw', name: 'Fringed Cotton Throw', category: 'Textiles', price: 58, x: 100, y: 100 },
+    ];
+
+    const search = document.querySelector('#search');
+    const category = document.querySelector('#category');
+    const price = document.querySelector('#price');
+    const products = document.querySelector('#products');
+    const results = document.querySelector('#results');
+    const cart = document.querySelector('#cart');
+    const cartItems = document.querySelector('#cart-items');
+    const cartStatus = document.querySelector('#cart-status');
+    const quantities = new Map();
+    const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+    function renderProducts() {
+      const query = search.value.trim().toLowerCase();
+      const visible = catalog.filter((product) => {
+        const matchesPrice = !price.value || (price.value === 'under' ? product.price < 30 : product.price >= 30);
+        return product.name.toLowerCase().includes(query) &&
+          (!category.value || product.category === category.value) && matchesPrice;
+      });
+
+      results.textContent = `${visible.length} ${visible.length === 1 ? 'product' : 'products'}`;
+      products.innerHTML = visible.map((product) => `
+        <article class="card">
+          <div class="picture" style="--x: ${product.x}%; --y: ${product.y}%" role="img" aria-label="${product.name}"></div>
+          <div class="details">
+            <p class="category">${product.category}</p>
+            <div class="product-heading">
+              <h2>${product.name}</h2><p class="price">${dollars.format(product.price)}</p>
+            </div>
+            <button class="add" type="button" data-add="${product.id}" aria-label="Add ${product.name} to cart">Add to cart</button>
+          </div>
+        </article>
+      `).join('') || '<div class="empty"><p>No products match your search.</p><button class="text-button" type="button" data-clear>Clear filters</button></div>';
+    }
+
+    function renderCart() {
+      let total = 0;
+      let count = 0;
+      const lines = [];
+
+      for (const product of catalog) {
+        const quantity = quantities.get(product.id) || 0;
+        if (!quantity) continue;
+        const lineTotal = quantity * product.price;
+        total += lineTotal;
+        count += quantity;
+        lines.push(`
+          <li class="cart-line">
+            <div><strong>${product.name}</strong><br><span>Qty ${quantity}</span></div>
+            <div>${dollars.format(lineTotal)}<br><button class="text-button" type="button" data-remove="${product.id}" aria-label="Remove one ${product.name}">Remove one</button></div>
+          </li>
+        `);
+      }
+
+      document.querySelector('#cart-count').textContent = count;
+      document.querySelector('#cart-empty').hidden = count > 0;
+      document.querySelector('#cart-summary').hidden = count === 0;
+      document.querySelector('#cart-total').textContent = dollars.format(total);
+      cartItems.innerHTML = lines.join('');
+    }
+
+    search.addEventListener('input', renderProducts);
+    category.addEventListener('change', renderProducts);
+    price.addEventListener('change', renderProducts);
+
+    products.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      if ('clear' in button.dataset) {
+        search.value = category.value = price.value = '';
+        renderProducts();
+        search.focus();
+        return;
+      }
+
+      const id = button.dataset.add;
+      const quantity = (quantities.get(id) || 0) + 1;
+      quantities.set(id, quantity);
+      renderCart();
+      const product = catalog.find((item) => item.id === id);
+      cartStatus.textContent = `${product.name} added to cart. Quantity ${quantity}.`;
+    });
+
+    document.querySelector('#open-cart').addEventListener('click', () => cart.showModal());
+    cartItems.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-remove]');
+      if (!button) return;
+
+      const id = button.dataset.remove;
+      const quantity = quantities.get(id) - 1;
+      if (quantity) quantities.set(id, quantity);
+      else quantities.delete(id);
+      renderCart();
+      const nextButton = cartItems.querySelector(`[data-remove="${id}"]`) ||
+        cartItems.querySelector('[data-remove]') || cart.querySelector('.close');
+      nextButton.focus();
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>

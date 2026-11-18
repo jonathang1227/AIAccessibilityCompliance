@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Helpdesk</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #1d2036;
+      background: #f6f7fc;
+      --muted: #535b72;
+      --border: #e1e4ef;
+      --accent: #5943ce;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #5943ce; outline-offset: 4px; }
+    [tabindex="-1"]:focus { outline-offset: 3px; }
+
+    .skip-link {
+      position: absolute;
+      z-index: 2;
+      inset: .75rem auto auto .75rem;
+      padding: .65rem 1rem;
+      border-radius: .4rem;
+      background: white;
+      transform: translateY(-200%);
+    }
+
+    .skip-link:focus { transform: none; }
+    .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+
+    .sidebar {
+      padding: 2rem 1.25rem;
+      background: #20203b;
+      color: #e8e8f6;
+    }
+
+    .brand { display: flex; align-items: center; gap: .7rem; font-weight: 750; color: white; }
+    .brand-mark, .avatar { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; }
+    .brand-mark { border-radius: .6rem; background: #bdadff; color: #28204b; }
+    .sidebar ul { display: grid; gap: .35rem; list-style: none; margin: 2.25rem 0 0; padding: 0; }
+    .sidebar a { display: block; padding: .65rem .8rem; border-radius: .5rem; text-decoration: none; }
+    .sidebar a:hover { text-decoration: underline; }
+    .sidebar a:focus-visible { outline-color: #d6ccff; }
+
+    .main-area { width: 100%; max-width: 84rem; padding: 1.5rem clamp(1rem, 4vw, 3.25rem) 3rem; }
+    .topbar { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
+    .profile { display: flex; align-items: center; gap: .6rem; font-size: .9rem; font-weight: 650; }
+    .avatar { border-radius: 50%; background: #e9e2ff; color: #3e2b92; font-size: .75rem; }
+    h1 { margin: 0; font-size: clamp(1.85rem, 4vw, 2.6rem); letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 1.2rem; }
+    .intro p, .panel p { margin: .4rem 0 0; color: var(--muted); line-height: 1.5; }
+    main > section { margin-top: 1.6rem; scroll-margin-top: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .8rem 0 0; }
+    .card, .panel { background: #fff; border: 1px solid var(--border); border-radius: .9rem; }
+    .card { padding: 1.15rem 1.3rem; }
+    .card dt { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .card dd { margin: .3rem 0 0; font-size: 1.9rem; font-weight: 750; letter-spacing: -.035em; }
+    .panel { padding: clamp(1rem, 3vw, 1.5rem); }
+
+    .chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem; margin-top: 1.6rem; }
+    .axis { position: relative; height: 10rem; color: var(--muted); font-size: .75rem; }
+    .axis span { position: absolute; inset: auto 0 var(--position) auto; transform: translateY(50%); }
+    .axis { min-width: 1.7rem; }
+
+    .bars {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bars::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 10rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--border) calc(25% - 1px) 25%);
+    }
+
+    .bars li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .bar-track { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 10rem; }
+    .bar { position: relative; width: min(52%, 2.65rem); height: var(--value); background: var(--accent); border-radius: .35rem .35rem 0 0; }
+    .bar-value { position: absolute; left: 50%; bottom: 100%; padding-bottom: .2rem; transform: translateX(-50%); font-size: .75rem; font-weight: 700; }
+    .month { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
+
+    .table-wrap { margin-top: 1rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+    th, td { padding: .75rem .65rem; border-bottom: 1px solid var(--border); }
+    thead th { background: #f3f2fa; color: #45435f; font-weight: 650; }
+    tbody th { font-weight: 600; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    time, .status { white-space: nowrap; }
+    .status { display: inline-block; padding: .2rem .55rem; border-radius: 1rem; font-size: .8rem; font-weight: 650; }
+    .open { background: #e9e2ff; color: #3e2b92; }
+    .in-progress { background: #fff1ce; color: #704700; }
+    .resolved { background: #dff3e9; color: #17563b; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 48rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { padding: .9rem 1rem; }
+      .sidebar ul { display: flex; flex-wrap: wrap; gap: .2rem .45rem; margin-top: .55rem; }
+      .sidebar a { padding-inline: .5rem; }
+      .main-area { padding-top: 1rem; }
+      .topbar { margin-bottom: 1rem; }
+    }
+
+    @media (max-width: 31rem) {
+      .cards { grid-template-columns: 1fr; gap: .65rem; }
+      .card { padding: .85rem 1rem; }
+      .card dd { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H</span> Helpdesk</div>
+      <nav aria-label="Dashboard sections">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#ticket-volume">Ticket volume</a></li>
+          <li><a href="#recent-tickets">Recent tickets</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="profile"><span class="avatar" aria-hidden="true">AM</span> Avery Morgan</div>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <div class="intro">
+          <h1>Support dashboard</h1>
+          <p>Ticket activity through June 2026</p>
+        </div>
+
+        <section aria-labelledby="overview">
+          <h2 id="overview" tabindex="-1">Overview</h2>
+          <dl class="cards">
+            <div class="card"><dt>Tickets received in June</dt><dd>164</dd></div>
+            <div class="card"><dt>Tickets resolved in June</dt><dd>151</dd></div>
+            <div class="card"><dt>Tickets currently open</dt><dd>23</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel" aria-labelledby="ticket-volume">
+          <h2 id="ticket-volume" tabindex="-1">Ticket volume</h2>
+          <p>Tickets received per month, January through June 2026</p>
+          <div class="chart" aria-hidden="true">
+            <div class="axis">
+              <span style="--position: 100%">200</span>
+              <span style="--position: 75%">150</span>
+              <span style="--position: 50%">100</span>
+              <span style="--position: 25%">50</span>
+              <span style="--position: 0%">0</span>
+            </div>
+            <ul class="bars">
+              <li><div class="bar-track"><div class="bar" style="--value: 46%"><span class="bar-value">92</span></div></div><span class="month">Jan</span></li>
+              <li><div class="bar-track"><div class="bar" style="--value: 54%"><span class="bar-value">108</span></div></div><span class="month">Feb</span></li>
+              <li><div class="bar-track"><div class="bar" style="--value: 49%"><span class="bar-value">98</span></div></div><span class="month">Mar</span></li>
+              <li><div class="bar-track"><div class="bar" style="--value: 65%"><span class="bar-value">130</span></div></div><span class="month">Apr</span></li>
+              <li><div class="bar-track"><div class="bar" style="--value: 72%"><span class="bar-value">144</span></div></div><span class="month">May</span></li>
+              <li><div class="bar-track"><div class="bar" style="--value: 82%"><span class="bar-value">164</span></div></div><span class="month">Jun</span></li>
+            </ul>
+          </div>
+          <dl class="visually-hidden">
+            <dt>January</dt><dd>92 tickets</dd>
+            <dt>February</dt><dd>108 tickets</dd>
+            <dt>March</dt><dd>98 tickets</dd>
+            <dt>April</dt><dd>130 tickets</dd>
+            <dt>May</dt><dd>144 tickets</dd>
+            <dt>June</dt><dd>164 tickets</dd>
+          </dl>
+        </section>
+
+        <section class="panel" aria-labelledby="recent-tickets">
+          <h2 id="recent-tickets" tabindex="-1">Recent tickets</h2>
+          <div class="table-wrap" role="region" aria-labelledby="recent-tickets" tabindex="0">
+            <table>
+              <caption class="visually-hidden">Four most recently submitted tickets</caption>
+              <thead>
+                <tr><th scope="col">Subject</th><th scope="col">Ticket ID</th><th scope="col">Submitted</th><th scope="col">Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Cannot access reports</th><td>HD-1064</td><td><time datetime="2026-06-30">Jun 30, 2026</time></td><td><span class="status open">Open</span></td></tr>
+                <tr><th scope="row">Update billing contact</th><td>HD-1063</td><td><time datetime="2026-06-29">Jun 29, 2026</time></td><td><span class="status in-progress">In progress</span></td></tr>
+                <tr><th scope="row">Password reset email missing</th><td>HD-1062</td><td><time datetime="2026-06-28">Jun 28, 2026</time></td><td><span class="status resolved">Resolved</span></td></tr>
+                <tr><th scope="row">Export customer list</th><td>HD-1061</td><td><time datetime="2026-06-27">Jun 27, 2026</time></td><td><span class="status resolved">Resolved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

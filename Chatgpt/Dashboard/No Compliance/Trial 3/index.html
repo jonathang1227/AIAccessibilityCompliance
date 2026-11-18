@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      color: #20233a;
+      background: #f7f8fc;
+      --muted: #60657d;
+      --line: #e7e9f2;
+      --accent: #5446ce;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    h1, h2, p { margin: 0; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 218px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 32px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 42px 8px;
+      font-size: 21px;
+      font-weight: 750;
+      letter-spacing: -.04em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: white;
+      border-radius: 9px;
+      font-size: 17px;
+    }
+
+    nav { display: grid; gap: 6px; }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 9px;
+      padding: 11px 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    nav a:hover, nav a:focus-visible {
+      color: #4334b1;
+      background: #eeebff;
+    }
+
+    nav span { width: 18px; text-align: center; }
+
+    main {
+      width: 100%;
+      max-width: 1370px;
+      margin-inline: auto;
+      padding: 37px clamp(20px, 4vw, 56px) 48px;
+    }
+
+    .page-heading, .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .page-heading { margin-bottom: 24px; }
+    h1 { font-size: clamp(28px, 3vw, 38px); letter-spacing: -.055em; }
+    h2 { font-size: 18px; letter-spacing: -.025em; }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #4838b6;
+      background: #eae5ff;
+      font-size: 11px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat, .panel {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 3px 10px #29295406;
+    }
+
+    .stat { padding: 18px; }
+
+    .stat-icon {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      color: var(--icon);
+      background: var(--tint);
+      font-weight: 700;
+    }
+
+    .stat h2 { color: var(--muted); font-size: 13px; letter-spacing: 0; }
+    .stat-value { margin-top: 4px; font-size: clamp(22px, 2.4vw, 31px); font-weight: 750; letter-spacing: -.045em; }
+    .panel { margin-bottom: 20px; overflow: hidden; }
+    .panel-heading { padding: 20px 22px 16px; }
+    .period { color: var(--muted); font-size: 13px; }
+
+    .chart {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 10px;
+      margin: 10px 22px 22px;
+    }
+
+    .scale {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 174px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+      transform: translateY(-.55em);
+    }
+
+    .plot {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 43.25px) no-repeat;
+      background-size: 100% 174px;
+    }
+
+    .plot li {
+      display: grid;
+      grid-template-rows: 174px auto;
+      justify-items: center;
+      align-items: end;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .bar {
+      width: min(58%, 43px);
+      height: var(--height);
+      border-radius: 5px 5px 0 0;
+      background: #a89cf4;
+    }
+
+    .plot li:last-child .bar { background: var(--accent); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; font-size: 13px; }
+    th, td { padding: 13px 18px; }
+    th:first-child, td:first-child { padding-left: 22px; }
+    th:last-child, td:last-child { padding-right: 22px; text-align: right; }
+    thead { color: var(--muted); background: #f7f8fc; }
+    tbody tr + tr { border-top: 1px solid var(--line); }
+    td:first-child, td:last-child { font-weight: 650; }
+
+    .status {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 4px 9px;
+      color: #14664d;
+      background: #e4f6ee;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .pending { color: #805014; background: #fff1d9; }
+    .refunded { color: #535971; background: #eef0f7; }
+
+    @media (max-width: 1020px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { margin: 0 0 10px; }
+      nav { display: flex; flex-wrap: wrap; }
+      nav a { padding: 8px; }
+      main { padding-top: 24px; }
+    }
+
+    @media (max-width: 450px) {
+      .chart { margin-inline: 12px; gap: 5px; grid-template-columns: 34px minmax(0, 1fr); }
+      .plot li { font-size: 9px; }
+      .stats { gap: 10px; }
+      .stat { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">L</span> Ledger</a>
+      <nav aria-label="Dashboard navigation">
+        <a href="#overview"><span aria-hidden="true">▦</span> Overview</a>
+        <a href="#revenue"><span aria-hidden="true">▥</span> Revenue</a>
+        <a href="#orders"><span aria-hidden="true">▤</span> Orders</a>
+      </nav>
+    </aside>
+
+    <main id="overview">
+      <header class="page-heading">
+        <h1>Dashboard</h1>
+        <div class="profile"><span class="avatar" aria-hidden="true">AM</span> Alex Morgan</div>
+      </header>
+
+      <section class="stats" aria-label="Key statistics">
+        <article class="stat" style="--icon: #5141bc; --tint: #eeeaff">
+          <span class="stat-icon" aria-hidden="true">$</span>
+          <h2>Total revenue</h2>
+          <p class="stat-value">$48,250</p>
+        </article>
+        <article class="stat" style="--icon: #14664d; --tint: #e4f6ee">
+          <span class="stat-icon" aria-hidden="true">▤</span>
+          <h2>Total orders</h2>
+          <p class="stat-value">1,284</p>
+        </article>
+        <article class="stat" style="--icon: #865314; --tint: #fff1d9">
+          <span class="stat-icon" aria-hidden="true">◎</span>
+          <h2>Customers</h2>
+          <p class="stat-value">946</p>
+        </article>
+        <article class="stat" style="--icon: #2458ad; --tint: #e9f1ff">
+          <span class="stat-icon" aria-hidden="true">%</span>
+          <h2>Conversion rate</h2>
+          <p class="stat-value">3.6%</p>
+        </article>
+      </section>
+
+      <section id="revenue" class="panel" aria-labelledby="revenue-heading">
+        <header class="panel-heading">
+          <h2 id="revenue-heading">Monthly revenue</h2>
+          <p class="period">Jan–Dec 2025</p>
+        </header>
+        <div class="chart">
+          <div class="scale" aria-hidden="true"><span>$8k</span><span>$6k</span><span>$4k</span><span>$2k</span><span>$0</span></div>
+          <ul class="plot" aria-label="Revenue by month in 2025">
+            <li aria-label="January: $2,000" title="January: $2,000"><div class="bar" style="--height: 25%"></div>Jan</li>
+            <li aria-label="February: $2,500" title="February: $2,500"><div class="bar" style="--height: 31.25%"></div>Feb</li>
+            <li aria-label="March: $3,000" title="March: $3,000"><div class="bar" style="--height: 37.5%"></div>Mar</li>
+            <li aria-label="April: $2,750" title="April: $2,750"><div class="bar" style="--height: 34.375%"></div>Apr</li>
+            <li aria-label="May: $3,500" title="May: $3,500"><div class="bar" style="--height: 43.75%"></div>May</li>
+            <li aria-label="June: $3,750" title="June: $3,750"><div class="bar" style="--height: 46.875%"></div>Jun</li>
+            <li aria-label="July: $4,250" title="July: $4,250"><div class="bar" style="--height: 53.125%"></div>Jul</li>
+            <li aria-label="August: $4,000" title="August: $4,000"><div class="bar" style="--height: 50%"></div>Aug</li>
+            <li aria-label="September: $4,750" title="September: $4,750"><div class="bar" style="--height: 59.375%"></div>Sep</li>
+            <li aria-label="October: $5,250" title="October: $5,250"><div class="bar" style="--height: 65.625%"></div>Oct</li>
+            <li aria-label="November: $5,750" title="November: $5,750"><div class="bar" style="--height: 71.875%"></div>Nov</li>
+            <li aria-label="December: $6,750" title="December: $6,750"><div class="bar" style="--height: 84.375%"></div>Dec</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="orders" class="panel" aria-labelledby="orders-heading">
+        <header class="panel-heading"><h2 id="orders-heading">Recent orders</h2></header>
+        <div class="table-wrap">
+          <table aria-labelledby="orders-heading">
+            <thead>
+              <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#1048</td><td>Jordan Lee</td><td>Dec 30, 2025</td><td><span class="status">Paid</span></td><td>$148.00</td></tr>
+              <tr><td>#1047</td><td>Sam Rivera</td><td>Dec 29, 2025</td><td><span class="status pending">Pending</span></td><td>$82.50</td></tr>
+              <tr><td>#1046</td><td>Taylor Brooks</td><td>Dec 28, 2025</td><td><span class="status">Paid</span></td><td>$216.00</td></tr>
+              <tr><td>#1045</td><td>Jamie Chen</td><td>Dec 27, 2025</td><td><span class="status refunded">Refunded</span></td><td>$64.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

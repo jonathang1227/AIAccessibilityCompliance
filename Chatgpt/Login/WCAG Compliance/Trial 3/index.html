@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #17233b;
+      background: #edf3f6;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-block-size: 100vh;
+      margin: 0;
+      padding: 1rem;
+    }
+
+    main {
+      inline-size: min(100%, 29rem);
+      padding: clamp(1.25rem, 5vw, 2.75rem);
+      border: 1px solid #c2cfd8;
+      border-block-start: 0.375rem solid #175453;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 0.75rem 2rem #17233b12;
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.25rem;
+      line-height: 1.15;
+    }
+
+    .instructions {
+      margin: 0.5rem 0 1.5rem;
+      color: #465269;
+    }
+
+    form {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-block-end: 0.375rem;
+      font-weight: 650;
+    }
+
+    input, button {
+      inline-size: 100%;
+      min-inline-size: 0;
+      min-block-size: 3rem;
+      padding: 0.625rem 0.875rem;
+      border: 1px solid;
+      border-radius: 0.5rem;
+      font: inherit;
+    }
+
+    input {
+      border-color: #657489;
+      color: #17233b;
+      background: #fff;
+    }
+
+    input[aria-invalid="true"] {
+      border-color: #9b2626;
+    }
+
+    .error {
+      margin: 0.375rem 0 0;
+      color: #9b2626;
+    }
+
+    button {
+      border-color: #175453;
+      color: #fff;
+      background: #175453;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #103e3d;
+      background: #103e3d;
+    }
+
+    a {
+      color: #075653;
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+
+    :focus-visible {
+      outline: 3px solid #264ac0;
+      outline-offset: 3px;
+    }
+
+    .account-links {
+      display: grid;
+      justify-items: start;
+      gap: 0.75rem;
+      margin-block-start: 1.5rem;
+      padding-block-start: 1.25rem;
+      border-block-start: 1px solid #c2cfd8;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Log in</h1>
+    <p class="instructions">Both fields are required.</p>
+
+    <form id="login-form" action="/login" method="post">
+      <div>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username"
+               autocapitalize="none" spellcheck="false" required>
+        <p id="email-error" class="error" hidden></p>
+      </div>
+
+      <div>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+               autocomplete="current-password" required>
+        <p id="password-error" class="error" hidden></p>
+      </div>
+
+      <button type="submit">Log in</button>
+    </form>
+
+    <nav class="account-links" aria-label="Account">
+      <a href="/forgot-password">Forgot password?</a>
+      <a href="/sign-up">Sign up</a>
+    </nav>
+  </main>
+
+  <script>
+    const form = document.querySelector('#login-form');
+    const fields = [...form.querySelectorAll('input')];
+    const requiredMessages = {
+      email: 'Enter your email address.',
+      password: 'Enter your password.'
+    };
+
+    function updateError(field) {
+      const error = document.getElementById(field.id + '-error');
+      let message = '';
+
+      if (field.validity.valueMissing) {
+        message = requiredMessages[field.id];
+      } else if (field.validity.typeMismatch) {
+        message = 'Enter an email address in the format name@example.com.';
+      }
+
+      error.textContent = message;
+      error.hidden = !message;
+
+      if (message) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+      } else {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      fields.forEach(updateError);
+      const firstInvalid = fields.find((field) => !field.validity.valid);
+
+      if (firstInvalid) {
+        event.preventDefault();
+        firstInvalid.focus();
+      }
+    });
+
+    fields.forEach((field) => {
+      field.addEventListener('input', () => {
+        if (field.hasAttribute('aria-invalid')) {
+          updateError(field);
+        }
+      });
+    });
+
+    form.noValidate = true;
+  </script>
+</body>
+</html>
