@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Deskwork — Stationery & Desk Goods</title>
+<style>
+  :root {
+    --bg: #F3F4F5;
+    --surface: #FFFFFF;
+    --ink: #1B2A4A;
+    --muted: #5F6673;
+    --accent: #F2C230;
+    --line: #E1E3E7;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", system-ui, sans-serif; line-height: 1.5; }
+  button, input, select { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 12px 20px; }
+  .logo { font-weight: 700; letter-spacing: -0.02em; font-size: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .logo span { width: 10px; height: 22px; background: var(--accent); border-radius: 2px; display: inline-block; }
+  .search { flex: 1; position: relative; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search input { width: 100%; padding: 10px 12px 10px 38px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); outline: none; }
+  .search input:focus { border-color: var(--ink); background: var(--surface); }
+  .cart-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+  .cart-btn:hover { border-color: var(--ink); }
+  .badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; transition: transform .2s; }
+  .badge.bump { transform: scale(1.3); }
+  .badge[hidden] { display: none; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 6px; text-wrap: balance; }
+  .lede { color: var(--muted); margin: 0 0 24px; }
+
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .controls select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+  .toggle { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .toggle input { accent-color: var(--ink); width: 16px; height: 16px; }
+  .count { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; list-style: none; padding: 0; margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; opacity: 0; transform: translateY(8px); animation: rise .4s ease forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--bg); }
+  .card-body { padding: 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .cat { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .name { font-weight: 600; font-size: 16px; margin: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
+  .price { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .add { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; transition: background .15s, color .15s; }
+  .add:hover { background: var(--accent); color: var(--ink); }
+  .add:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  .add.added { background: var(--accent); color: var(--ink); }
+  .empty { text-align: center; padding: 48px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  .scrim { position: fixed; inset: 0; background: rgba(27, 42, 74, .4); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100%); background: var(--surface); z-index: 30; transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column; }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 18px; }
+  .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; border-radius: 999px; cursor: pointer; }
+  .icon-btn:hover { background: var(--bg); }
+  .items { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 8px 20px; }
+  .item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .item img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-info p { margin: 0; font-size: 14px; }
+  .item-info .muted { color: var(--muted); }
+  .qty { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; }
+  .qty button { width: 28px; height: 28px; border: 0; background: none; cursor: pointer; border-radius: 999px; }
+  .qty span { min-width: 20px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .drawer-foot { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .total { display: flex; justify-content: space-between; font-weight: 700; }
+  .checkout { padding: 12px; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface); font-weight: 600; cursor: pointer; }
+  .checkout:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  .cart-empty { color: var(--muted); text-align: center; padding: 40px 0; }
+
+  @media (max-width: 560px) {
+    .bar { flex-wrap: wrap; }
+    .search { order: 3; flex-basis: 100%; }
+    .logo { flex: 1; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .add { padding: 7px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .card { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo"><span aria-hidden="true"></span>Deskwork</div>
+    <div class="search" role="search">
+      <label for="q" class="sr-only">Search products</label>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search notebooks, pens, lamps…" autocomplete="off" />
+    </div>
+    <button class="cart-btn" id="openCart" aria-label="Open cart, 0 items">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+      <span class="badge" id="badge" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <h1>Tools for a well-kept desk</h1>
+  <p class="lede">Notebooks, pens and small objects that make the work feel lighter.</p>
+
+  <div class="filters">
+    <div class="chips" role="group" aria-label="Filter by category" id="chips"></div>
+    <div class="controls">
+      <label class="sr-only" for="price">Price range</label>
+      <select id="price">
+        <option value="all">Any price</option>
+        <option value="0-20">Under $20</option>
+        <option value="20-50">$20 – $50</option>
+        <option value="50-9999">Over $50</option>
+      </select>
+      <label class="sr-only" for="sort">Sort by</label>
+      <select id="sort">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="stock" /> In stock only</label>
+    </div>
+  </div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <ul class="grid" id="grid"></ul>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="cartTitle">Your cart</h2>
+    <button class="icon-btn" id="closeCart" aria-label="Close cart">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <ul class="items" id="items"></ul>
+  <div class="drawer-foot">
+    <div class="total"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <button class="checkout" id="checkout" disabled>Checkout</button>
+  </div>
+</aside>
+
+<script>
+  const products = [
+    { id: 1, name: "Dot Grid Notebook", cat: "Paper", price: 18, img: "./img/notebook.png", stock: true },
+    { id: 2, name: "Brass Fountain Pen", cat: "Writing", price: 64, img: "./img/pen.png", stock: true },
+    { id: 3, name: "Graphite Pencil Set", cat: "Writing", price: 12, img: "./img/pencils.png", stock: true },
+    { id: 4, name: "Arc Desk Lamp", cat: "Desk", price: 89, img: "./img/lamp.png", stock: false },
+    { id: 5, name: "Walnut Catch Tray", cat: "Desk", price: 34, img: "./img/tray.png", stock: true },
+    { id: 6, name: "Weekly Planner", cat: "Paper", price: 26, img: "./img/planner.png", stock: true },
+    { id: 7, name: "Enamel Pen Cup", cat: "Desk", price: 22, img: "./img/mug.png", stock: true },
+    { id: 8, name: "Washi Tape Trio", cat: "Paper", price: 9, img: "./img/tape.png", stock: true },
+  ];
+  const fmt = n => "$" + n.toFixed(2);
+  const $ = id => document.getElementById(id);
+  const state = { q: "", cat: "All", price: "all", sort: "featured", stock: false, cart: {} };
+
+  const cats = ["All", ...new Set(products.map(p => p.cat))];
+  $("chips").innerHTML = cats.map(c => `<button class="chip" data-cat="${c}" aria-pressed="${c === "All"}">${c}</button>`).join("");
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    state.cat = b.dataset.cat;
+    document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  });
+  $("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+  $("price").addEventListener("change", e => { state.price = e.target.value; render(); });
+  $("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+  $("stock").addEventListener("change", e => { state.stock = e.target.checked; render(); });
+
+  function visible() {
+    let list = products.filter(p =>
+      (state.cat === "All" || p.cat === state.cat) &&
+      (!state.q || (p.name + " " + p.cat).toLowerCase().includes(state.q)) &&
+      (!state.stock || p.stock) &&
+      (state.price === "all" || (() => { const [lo, hi] = state.price.split("-").map(Number); return p.price >= lo && p.price < hi; })())
+    );
+    const sorters = { low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, name: (a, b) => a.name.localeCompare(b.name) };
+    return sorters[state.sort] ? [...list].sort(sorters[state.sort]) : list;
+  }
+
+  function render() {
+    const list = visible();
+    $("count").textContent = `${list.length} ${list.length === 1 ? "product" : "products"}`;
+    $("grid").innerHTML = list.length ? list.map((p, i) => `
+      <li class="card" style="animation-delay:${i * 40}ms">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" />
+        <div class="card-body">
+          <span class="cat">${p.cat}</span>
+          <h3 class="name">${p.name}</h3>
+          <div class="row">
+            <span class="price">${fmt(p.price)}</span>
+            <button class="add" data-id="${p.id}" ${p.stock ? "" : "disabled"} aria-label="${p.stock ? "Add " + p.name + " to cart" : p.name + " is sold out"}">${p.stock ? "Add to cart" : "Sold out"}</button>
+          </div>
+        </div>
+      </li>`).join("") : `<li class="empty" style="grid-column:1/-1">No products match. Try a different search or filter.</li>`;
+  }
+
+  $("grid").addEventListener("click", e => {
+    const b = e.target.closest(".add"); if (!b || b.disabled) return;
+    const id = Number(b.dataset.id);
+    state.cart[id] = (state.cart[id] || 0) + 1;
+    b.textContent = "Added"; b.classList.add("added");
+    setTimeout(() => { b.textContent = "Add to cart"; b.classList.remove("added"); }, 900);
+    renderCart(true);
+  });
+
+  function renderCart(bump) {
+    const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+    const count = entries.reduce((s, [, q]) => s + q, 0);
+    const subtotal = entries.reduce((s, [id, q]) => s + products.find(p => p.id == id).price * q, 0);
+    const badge = $("badge");
+    badge.hidden = count === 0; badge.textContent = count;
+    $("openCart").setAttribute("aria-label", `Open cart, ${count} ${count === 1 ? "item" : "items"}`);
+    if (bump) { badge.classList.add("bump"); setTimeout(() => badge.classList.remove("bump"), 200); }
+    $("subtotal").textContent = fmt(subtotal);
+    $("checkout").disabled = count === 0;
+    $("items").innerHTML = entries.length ? entries.map(([id, q]) => {
+      const p = products.find(x => x.id == id);
+      return `<li class="item">
+        <img src="${p.img}" alt="" />
+        <div class="item-info"><p>${p.name}</p><p class="muted">${fmt(p.price * q)}</p></div>
+        <div class="qty">
+          <button data-id="${id}" data-d="-1" aria-label="Decrease ${p.name} quantity">−</button>
+          <span aria-label="Quantity">${q}</span>
+          <button data-id="${id}" data-d="1" aria-label="Increase ${p.name} quantity">+</button>
+        </div>
+      </li>`;
+    }).join("") : `<li class="cart-empty">Your cart is empty.</li>`;
+  }
+
+  $("items").addEventListener("click", e => {
+    const b = e.target.closest("button[data-d]"); if (!b) return;
+    state.cart[b.dataset.id] = Math.max(0, state.cart[b.dataset.id] + Number(b.dataset.d));
+    renderCart();
+  });
+  $("checkout").addEventListener("click", () => {
+    $("items").innerHTML = `<li class="cart-empty">Thanks! This demo stops here.</li>`;
+    state.cart = {}; setTimeout(renderCart, 1600);
+  });
+
+  function setCart(open) {
+    $("drawer").classList.toggle("open", open);
+    $("scrim").classList.toggle("open", open);
+    $("drawer").setAttribute("aria-hidden", !open);
+    (open ? $("closeCart") : $("openCart")).focus();
+  }
+  $("openCart").addEventListener("click", () => setCart(true));
+  $("closeCart").addEventListener("click", () => setCart(false));
+  $("scrim").addEventListener("click", () => setCart(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("drawer").classList.contains("open")) setCart(false); });
+
+  render(); renderCart();
+</script>
+</body>
+</html>

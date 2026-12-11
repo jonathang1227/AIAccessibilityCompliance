@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trailhead Supply — Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green: #1f4d3a;
+    --bg: #f4f5f2;
+    --ink: #1c1f1d;
+    --muted: #646b66;
+    --orange: #e8631c;
+    --line: rgba(28, 31, 29, 0.12);
+    --card: #ffffff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", system-ui, sans-serif; line-height: 1.5; }
+  h1, h2, h3, .display { font-family: "Space Grotesk", "Geist", sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  /* Header */
+  header.top { position: sticky; top: 0; z-index: 20; background: var(--green); color: var(--bg); }
+  .top-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: "Space Grotesk"; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
+  .logo svg { width: 26px; height: 26px; }
+  .search { flex: 1; position: relative; max-width: 560px; margin-left: auto; }
+  .search input { width: 100%; height: 42px; border-radius: 999px; border: 1px solid transparent; background: rgba(244,245,242,0.12); color: var(--bg); padding: 0 16px 0 42px; font-size: 15px; }
+  .search input::placeholder { color: rgba(244,245,242,0.65); }
+  .search input:focus { background: var(--bg); color: var(--ink); outline: none; border-color: var(--orange); }
+  .search input:focus::placeholder { color: var(--muted); }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; opacity: .75; pointer-events: none; }
+  .cart-btn { position: relative; width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(244,245,242,0.25); background: transparent; color: var(--bg); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .cart-btn:hover { background: rgba(244,245,242,0.1); }
+  .cart-btn svg { width: 20px; height: 20px; }
+  .badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; transform: scale(0); transition: transform .2s; }
+  .badge.show { transform: scale(1); }
+  .badge.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.35); } }
+
+  /* Layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 64px; }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+  .intro h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+  .intro p { margin: 6px 0 0; color: var(--muted); }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 880px) { .layout { grid-template-columns: 230px 1fr; gap: 36px; } }
+
+  /* Filters */
+  .filters { display: flex; flex-direction: column; gap: 22px; }
+  .filters details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .filters summary { padding: 12px 16px; cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  .filters summary::after { content: "+"; color: var(--muted); }
+  .filters details[open] summary::after { content: "–"; }
+  .filter-body { padding: 4px 16px 18px; display: flex; flex-direction: column; gap: 22px; }
+  @media (min-width: 880px) {
+    .filters details { border: 0; background: transparent; }
+    .filters summary { display: none; }
+    .filter-body { padding: 0; }
+  }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  legend { font-family: "Space Grotesk"; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 14px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .chip input:checked + span { background: var(--green); color: var(--bg); border-color: var(--green); }
+  .chip input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .range-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .range-row strong { color: var(--ink); }
+  input[type="range"] { width: 100%; accent-color: var(--green); }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--green); }
+  .stars-opt { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .stars-opt label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stars-opt input { accent-color: var(--green); }
+  .reset { align-self: start; background: none; border: 0; padding: 0; color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14px; }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .count { color: var(--muted); font-size: 14px; }
+  .sort { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .sort select { height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 0 10px; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; list-style: none; margin: 0; padding: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; opacity: 0; transform: translateY(8px); animation: rise .4s forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .media { position: relative; aspect-ratio: 1; background: #eceeea; overflow: hidden; }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .card:hover .media img { transform: scale(1.04); }
+  .tag { position: absolute; top: 10px; left: 10px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+  .tag.sale { background: var(--orange); color: var(--ink); }
+  .tag.out { background: var(--muted); }
+  .body { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .cat { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .card h3 { margin: 0; font-size: 17px; line-height: 1.25; text-wrap: pretty; }
+  .rating { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .rating svg { width: 14px; height: 14px; fill: var(--orange); }
+  .price-row { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .price { font-family: "Space Grotesk"; font-weight: 700; font-size: 19px; }
+  .was { font-size: 13px; color: var(--muted); text-decoration: line-through; margin-left: 6px; font-family: "Geist"; font-weight: 400; }
+  .add { height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--green); color: var(--bg); font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background .15s; }
+  .add:hover { background: #173b2c; }
+  .add:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  .add.added { background: var(--orange); color: var(--ink); }
+  .add svg { width: 16px; height: 16px; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+  .empty h2 { color: var(--ink); margin: 0 0 6px; font-size: 20px; }
+
+  /* Drawer */
+  .scrim { position: fixed; inset: 0; background: rgba(28,31,29,.45); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(400px, 100%); background: var(--bg); z-index: 40; transform: translateX(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; visibility: hidden; }
+  .drawer.open { transform: none; visibility: visible; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 20px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; display: grid; place-items: center; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .lines { flex: 1; overflow-y: auto; padding: 8px 20px; list-style: none; margin: 0; }
+  .line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .line img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #eceeea; }
+  .line-name { font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .line-price { font-size: 13px; color: var(--muted); }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; margin-top: 6px; background: var(--card); }
+  .qty button { width: 28px; height: 28px; border: 0; background: none; cursor: pointer; font-size: 16px; }
+  .qty span { min-width: 22px; text-align: center; font-size: 14px; }
+  .line-total { font-weight: 700; font-family: "Space Grotesk"; text-align: right; }
+  .remove { display: block; margin-top: 6px; background: none; border: 0; padding: 0; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .drawer-foot { padding: 18px 20px 22px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; background: var(--card); }
+  .sum { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .sum.total { color: var(--ink); font-weight: 700; font-size: 18px; font-family: "Space Grotesk"; }
+  .ship-note { font-size: 13px; color: var(--green); }
+  .checkout { height: 48px; border-radius: 999px; border: 0; background: var(--orange); color: var(--ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .checkout:disabled { opacity: .5; cursor: not-allowed; }
+  .cart-empty { padding: 48px 0; text-align: center; color: var(--muted); }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; z-index: 50; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 560px) {
+    .logo span { display: none; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .body { padding: 10px 10px 12px; }
+    .card h3 { font-size: 15px; }
+    .price-row { flex-direction: column; align-items: stretch; }
+    .add { justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .card { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo" aria-label="Trailhead Supply">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20 9 7l4 7 2-3 7 9Z"/></svg>
+      <span>Trailhead Supply</span>
+    </div>
+    <form class="search" role="search" onsubmit="event.preventDefault()">
+      <label for="q" class="sr-only">Search products</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search tents, packs, stoves…" autocomplete="off" />
+    </form>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart, 0 items" aria-haspopup="dialog" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="badge" id="badge" aria-hidden="true">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div>
+      <h1>Gear for the long way round</h1>
+      <p>Field-tested packs, shelter, and kitchen kit. Free shipping over $150.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="filters" aria-label="Product filters">
+      <details id="filterDetails" open>
+        <summary>Filters</summary>
+        <div class="filter-body">
+          <fieldset>
+            <legend>Category</legend>
+            <div class="chips" id="cats"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Max price</legend>
+            <div class="range-row"><span>$0</span><strong id="priceLabel">$400</strong></div>
+            <label for="price" class="sr-only">Maximum price</label>
+            <input id="price" type="range" min="20" max="400" step="10" value="400" />
+          </fieldset>
+          <fieldset>
+            <legend>Rating</legend>
+            <div class="stars-opt">
+              <label><input type="radio" name="rating" value="0" checked /> Any rating</label>
+              <label><input type="radio" name="rating" value="4" /> 4 stars &amp; up</label>
+              <label><input type="radio" name="rating" value="4.5" /> 4.5 stars &amp; up</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Availability</legend>
+            <label class="check"><input type="checkbox" id="inStock" /> In stock only</label>
+            <label class="check"><input type="checkbox" id="onSale" /> On sale</label>
+          </fieldset>
+          <button class="reset" id="reset" type="button">Clear all filters</button>
+        </div>
+      </details>
+    </aside>
+
+    <section aria-label="Products">
+      <div class="toolbar">
+        <p class="count" id="count" aria-live="polite"></p>
+        <label class="sort">Sort by
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </label>
+      </div>
+      <ul class="grid" id="grid"></ul>
+    </section>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="drawer-head">
+    <h2 id="cartTitle">Your cart</h2>
+    <button class="icon-btn" id="closeCart" aria-label="Close cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <ul class="lines" id="lines"></ul>
+  <div class="drawer-foot">
+    <div class="sum"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <div class="sum"><span>Shipping</span><span id="shipping">—</span></div>
+    <div class="sum total"><span>Total</span><span id="total">$0.00</span></div>
+    <p class="ship-note" id="shipNote"></p>
+    <button class="checkout" id="checkout" disabled>Checkout</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const products = [
+  { id: 1, name: "Ridgeline 30L Daypack", cat: "Packs", price: 129, was: null, rating: 4.8, reviews: 412, img: "./img/backpack.png", stock: true, tag: "Bestseller" },
+  { id: 2, name: "Hollow Peak 2P Tent", cat: "Shelter", price: 349, was: 399, rating: 4.7, reviews: 188, img: "./img/tent.png", stock: true },
+  { id: 3, name: "Basecamp Insulated Bottle 1L", cat: "Kitchen", price: 38, was: null, rating: 4.6, reviews: 951, img: "./img/bottle.png", stock: true },
+  { id: 4, name: "Squall Packable Rain Shell", cat: "Apparel", price: 165, was: 210, rating: 4.4, reviews: 236, img: "./img/jacket.png", stock: true },
+  { id: 5, name: "Nightpath 400 Headlamp", cat: "Electronics", price: 49, was: null, rating: 4.5, reviews: 604, img: "./img/headlamp.png", stock: false },
+  { id: 6, name: "Switchback Leather Boots", cat: "Footwear", price: 225, was: null, rating: 4.9, reviews: 327, img: "./img/boots.png", stock: true, tag: "New" },
+  { id: 7, name: "Ember Micro Stove Kit", cat: "Kitchen", price: 79, was: 95, rating: 4.3, reviews: 142, img: "./img/stove.png", stock: true },
+  { id: 8, name: "Treeline 20° Down Bag", cat: "Shelter", price: 289, was: null, rating: 4.7, reviews: 98, img: "./img/sleepingbag.png", stock: true },
+];
+
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => "$" + n.toFixed(2);
+const fmtShort = (n) => "$" + n;
+const categories = [...new Set(products.map((p) => p.cat))];
+const state = { q: "", cats: new Set(), max: 400, rating: 0, inStock: false, onSale: false, sort: "featured" };
+const cart = new Map();
+
+$("#cats").innerHTML = categories.map((c) =>
+  `<label class="chip"><input type="checkbox" value="${c}" /><span>${c}</span></label>`
+).join("");
+
+const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7L18.3 22 12 18l-6.3 4 1.6-7.7L2 9.6 9 9z"/></svg>';
+const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  let list = products.filter((p) =>
+    (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)) &&
+    (state.cats.size === 0 || state.cats.has(p.cat)) &&
+    p.price <= state.max &&
+    p.rating >= state.rating &&
+    (!state.inStock || p.stock) &&
+    (!state.onSale || p.was)
+  );
+  if (state.sort === "low") list.sort((a, b) => a.price - b.price);
+  if (state.sort === "high") list.sort((a, b) => b.price - a.price);
+  if (state.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+  return list;
+}
+
+function renderGrid() {
+  const list = filtered();
+  $("#count").textContent = `${list.length} ${list.length === 1 ? "product" : "products"}`;
+  if (!list.length) {
+    $("#grid").innerHTML = `<li class="empty" style="grid-column:1/-1"><h2>Nothing matches yet</h2><p>Try a different search or clear a filter.</p></li>`;
+    return;
+  }
+  $("#grid").innerHTML = list.map((p, i) => {
+    const tag = !p.stock ? '<span class="tag out">Sold out</span>'
+      : p.was ? `<span class="tag sale">Save ${fmtShort(p.was - p.price)}</span>`
+      : p.tag ? `<span class="tag">${p.tag}</span>` : "";
+    return `<li class="card" style="animation-delay:${i * 45}ms">
+      <div class="media"><img src="${p.img}" alt="${p.name}" loading="lazy" />${tag}</div>
+      <div class="body">
+        <span class="cat">${p.cat}</span>
+        <h3>${p.name}</h3>
+        <span class="rating">${star}<span><strong style="color:var(--ink)">${p.rating}</strong> (${p.reviews})</span></span>
+        <div class="price-row">
+          <span class="price">${fmtShort(p.price)}${p.was ? `<span class="was">${fmtShort(p.was)}</span>` : ""}</span>
+          <button class="add" data-id="${p.id}" ${p.stock ? "" : "disabled"} aria-label="${p.stock ? "Add " + p.name + " to cart" : p.name + " is sold out"}">
+            ${p.stock ? plus + "Add to cart" : "Sold out"}
+          </button>
+        </div>
+      </div>
+    </li>`;
+  }).join("");
+}
+
+function cartCount() { let n = 0; cart.forEach((q) => (n += q)); return n; }
+
+function renderCart() {
+  const n = cartCount();
+  const badge = $("#badge");
+  badge.textContent = n;
+  badge.classList.toggle("show", n > 0);
+  $("#cartBtn").setAttribute("aria-label", `Open cart, ${n} ${n === 1 ? "item" : "items"}`);
+
+  const lines = $("#lines");
+  if (!n) {
+    lines.innerHTML = '<li class="cart-empty">Your cart is empty.<br/>Add something for the trail.</li>';
+  } else {
+    lines.innerHTML = [...cart].map(([id, q]) => {
+      const p = products.find((x) => x.id === id);
+      return `<li class="line">
+        <img src="${p.img}" alt="" />
+        <div>
+          <div class="line-name">${p.name}</div>
+          <div class="line-price">${fmt(p.price)} each</div>
+          <div class="qty" role="group" aria-label="Quantity for ${p.name}">
+            <button data-dec="${id}" aria-label="Decrease quantity">−</button>
+            <span>${q}</span>
+            <button data-inc="${id}" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <div><div class="line-total">${fmt(p.price * q)}</div><button class="remove" data-rm="${id}">Remove</button></div>
+      </li>`;
+    }).join("");
+  }
+  let sub = 0;
+  cart.forEach((q, id) => (sub += products.find((p) => p.id === id).price * q));
+  const ship = sub === 0 ? 0 : sub >= 150 ? 0 : 9.95;
+  $("#subtotal").textContent = fmt(sub);
+  $("#shipping").textContent = sub === 0 ? "—" : ship === 0 ? "Free" : fmt(ship);
+  $("#total").textContent = fmt(sub + ship);
+  $("#shipNote").textContent = sub > 0 && sub < 150 ? `Add ${fmt(150 - sub)} more for free shipping.` : sub >= 150 ? "You've unlocked free shipping." : "";
+  $("#checkout").disabled = n === 0;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+$("#grid").addEventListener("click", (e) => {
+  const btn = e.target.closest(".add");
+  if (!btn || btn.disabled) return;
+  const id = +btn.dataset.id;
+  cart.set(id, (cart.get(id) || 0) + 1);
+  renderCart();
+  const badge = $("#badge");
+  badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump");
+  btn.classList.add("added");
+  btn.innerHTML = "Added";
+  setTimeout(() => { btn.classList.remove("added"); btn.innerHTML = plus + "Add to cart"; }, 1100);
+  toast(`${products.find((p) => p.id === id).name} added to cart`);
+});
+
+$("#lines").addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.dataset.inc) cart.set(+t.dataset.inc, cart.get(+t.dataset.inc) + 1);
+  if (t.dataset.dec) { const id = +t.dataset.dec; const q = cart.get(id) - 1; q ? cart.set(id, q) : cart.delete(id); }
+  if (t.dataset.rm) cart.delete(+t.dataset.rm);
+  renderCart();
+});
+
+let lastFocus;
+function openCart() { lastFocus = document.activeElement; $("#drawer").classList.add("open"); $("#scrim").classList.add("open"); setTimeout(() => $("#closeCart").focus(), 50); }
+function closeCart() { $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open"); lastFocus && lastFocus.focus(); }
+$("#cartBtn").addEventListener("click", openCart);
+$("#closeCart").addEventListener("click", closeCart);
+$("#scrim").addEventListener("click", closeCart);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeCart(); });
+$("#checkout").addEventListener("click", () => toast("Checkout is a demo in this preview"));
+
+$("#q").addEventListener("input", (e) => { state.q = e.target.value; renderGrid(); });
+$("#cats").addEventListener("change", (e) => { e.target.checked ? state.cats.add(e.target.value) : state.cats.delete(e.target.value); renderGrid(); });
+$("#price").addEventListener("input", (e) => { state.max = +e.target.value; $("#priceLabel").textContent = fmtShort(state.max); renderGrid(); });
+document.querySelectorAll('input[name="rating"]').forEach((r) => r.addEventListener("change", (e) => { state.rating = +e.target.value; renderGrid(); }));
+$("#inStock").addEventListener("change", (e) => { state.inStock = e.target.checked; renderGrid(); });
+$("#onSale").addEventListener("change", (e) => { state.onSale = e.target.checked; renderGrid(); });
+$("#sort").addEventListener("change", (e) => { state.sort = e.target.value; renderGrid(); });
+$("#reset").addEventListener("click", () => {
+  Object.assign(state, { q: "", max: 400, rating: 0, inStock: false, onSale: false });
+  state.cats.clear();
+  $("#q").value = ""; $("#price").value = 400; $("#priceLabel").textContent = "$400";
+  $("#inStock").checked = false; $("#onSale").checked = false;
+  document.querySelector('input[name="rating"][value="0"]').checked = true;
+  document.querySelectorAll("#cats input").forEach((c) => (c.checked = false));
+  renderGrid();
+});
+
+if (window.matchMedia("(max-width: 879px)").matches) $("#filterDetails").open = false;
+
+renderGrid();
+renderCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Log in</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --text: #111827;
+    --muted: #4b5563;
+    --border: #d1d5db;
+    --error: #b91c1c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Geist", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    line-height: 1.5;
+  }
+  main {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    box-shadow: 0 1px 2px rgba(17,24,39,.04), 0 8px 24px rgba(17,24,39,.06);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600; font-size: 15px; margin-bottom: 28px;
+  }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--primary);
+    display: grid; place-items: center; color: var(--surface); font-size: 14px; font-weight: 700;
+  }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; text-wrap: balance; }
+  .subtitle { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+  form { display: flex; flex-direction: column; gap: 18px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+  label { font-size: 14px; font-weight: 500; }
+  input {
+    width: 100%; font: inherit; font-size: 15px; color: var(--text);
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,.18); }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .password-wrap { position: relative; }
+  .password-wrap input { padding-right: 64px; }
+  .toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    font: inherit; font-size: 13px; font-weight: 500; color: var(--muted);
+    background: none; border: 0; padding: 6px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .toggle:hover { color: var(--text); }
+  .toggle:focus-visible, a:focus-visible, .submit:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+  }
+  a { color: var(--primary); font-weight: 500; text-decoration: none; font-size: 14px; }
+  a:hover { text-decoration: underline; }
+  .error { color: var(--error); font-size: 13px; min-height: 0; }
+  .error:empty { display: none; }
+  .submit {
+    margin-top: 4px; font: inherit; font-size: 15px; font-weight: 600;
+    color: var(--surface); background: var(--primary); border: 0;
+    border-radius: var(--radius); padding: 11px 16px; cursor: pointer;
+    transition: background .15s;
+  }
+  .submit:hover { background: var(--primary-hover); }
+  .submit:disabled { opacity: .7; cursor: progress; }
+  .status { font-size: 14px; color: var(--primary); text-align: center; margin: 0; }
+  .status:empty { display: none; }
+  .signup { margin: 24px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">A</span>Acme</div>
+  <h1>Welcome back</h1>
+  <p class="subtitle">Log in to your account to continue.</p>
+
+  <form id="login-form" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-error" />
+      <p class="error" id="email-error" role="alert"></p>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label for="password">Password</label>
+        <a href="#forgot-password">Forgot password?</a>
+      </div>
+      <div class="password-wrap">
+        <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error" />
+        <button type="button" class="toggle" id="toggle" aria-controls="password" aria-pressed="false">Show</button>
+      </div>
+      <p class="error" id="password-error" role="alert"></p>
+    </div>
+
+    <button type="submit" class="submit" id="submit">Log in</button>
+    <p class="status" id="status" aria-live="polite"></p>
+  </form>
+
+  <p class="signup">Don&apos;t have an account? <a href="#sign-up">Sign up</a></p>
+</main>
+
+<script>
+  const form = document.getElementById('login-form');
+  const email = document.getElementById('email');
+  const password = document.getElementById('password');
+  const toggle = document.getElementById('toggle');
+  const submit = document.getElementById('submit');
+  const status = document.getElementById('status');
+
+  toggle.addEventListener('click', () => {
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  function setError(input, message) {
+    document.getElementById(input.id + '-error').textContent = message;
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+  }
+
+  [email, password].forEach((el) => el.addEventListener('input', () => setError(el, '')));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    status.textContent = '';
+    let firstInvalid = null;
+
+    if (!email.value.trim()) { setError(email, 'Please enter your email.'); firstInvalid ??= email; }
+    else if (!email.validity.valid) { setError(email, 'Please enter a valid email address.'); firstInvalid ??= email; }
+
+    if (!password.value) { setError(password, 'Please enter your password.'); firstInvalid ??= password; }
+
+    if (firstInvalid) { firstInvalid.focus(); return; }
+
+    submit.disabled = true;
+    submit.textContent = 'Logging in…';
+    setTimeout(() => {
+      submit.disabled = false;
+      submit.textContent = 'Log in';
+      status.textContent = 'Demo only — connect this form to your auth backend.';
+    }, 900);
+  });
+</script>
+</body>
+</html>

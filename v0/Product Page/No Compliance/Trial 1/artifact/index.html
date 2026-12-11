@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kiln &amp; Co. — Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #EDF0EC;
+    --surface: #F8F9F7;
+    --ink: #1E2A2B;
+    --muted: #5E6B69;
+    --primary: #3F6E60;
+    --accent: #C4932F;
+    --line: #D5DBD6;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Geist", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1, h2, h3, .brand { font-family: "Bricolage Grotesque", "Geist", sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 1180px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .brand { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand span { color: var(--primary); }
+  .search {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+    padding: 0 14px; height: 42px; max-width: 520px; margin-left: auto;
+  }
+  .search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+  .search input { border: 0; outline: 0; background: transparent; flex: 1; min-width: 0; }
+  .cart-btn {
+    position: relative; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .cart-btn:hover { border-color: var(--ink); }
+  .badge {
+    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+    border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 600;
+    display: grid; place-items: center; transform: scale(0); transition: transform .2s;
+  }
+  .badge.show { transform: scale(1); }
+  .badge.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.35); } }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .intro h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+  .intro p { margin: 6px 0 0; color: var(--muted); }
+
+  .filters {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; font-size: 14px;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; align-items: center; }
+  .control {
+    display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+  }
+  .control select { border: 0; background: transparent; outline: 0; color: var(--ink); cursor: pointer; }
+  .control input[type=range] { accent-color: var(--primary); width: 110px; }
+  .control output { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 38px; }
+  .toggle input { accent-color: var(--primary); }
+
+  .count { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+  .card { display: flex; flex-direction: column; gap: 12px; opacity: 0; transform: translateY(10px); animation: rise .5s forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .media { position: relative; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .card:hover .media img { transform: scale(1.04); }
+  .tag {
+    position: absolute; top: 10px; left: 10px; font-size: 12px; font-weight: 600;
+    background: var(--surface); color: var(--ink); padding: 3px 9px; border-radius: 999px;
+  }
+  .tag.out { background: var(--ink); color: var(--surface); }
+  .meta { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .meta h3 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+  .meta .cat { color: var(--muted); font-size: 13px; }
+  .price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .add {
+    height: 42px; border-radius: 999px; border: 1px solid var(--ink); background: transparent;
+    cursor: pointer; font-weight: 500; transition: background .2s, color .2s;
+  }
+  .add:hover:not(:disabled) { background: var(--ink); color: var(--surface); }
+  .add.added { background: var(--primary); border-color: var(--primary); color: var(--surface); }
+  .add:disabled { opacity: .45; cursor: not-allowed; }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 60px 0; color: var(--muted); }
+  .empty button { margin-top: 10px; }
+
+  .scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 40%, transparent); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  aside.drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 100%); z-index: 40;
+    background: var(--surface); transform: translateX(100%); transition: transform .3s ease;
+    display: flex; flex-direction: column;
+  }
+  aside.drawer.open { transform: none; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 20px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; display: grid; place-items: center; }
+  .lines { flex: 1; overflow: auto; padding: 8px 20px; display: flex; flex-direction: column; }
+  .line { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .line img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+  .line .info { flex: 1; min-width: 0; }
+  .line .info strong { display: block; font-weight: 500; }
+  .line .info span { color: var(--muted); font-size: 13px; }
+  .qty { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .qty button { width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+  .qty span { min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink) !important; font-size: 14px !important; }
+  .drawer-foot { padding: 18px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; }
+  .checkout { height: 48px; border: 0; border-radius: 999px; background: var(--primary); color: var(--surface); font-weight: 600; cursor: pointer; }
+  .checkout:disabled { opacity: .5; cursor: not-allowed; }
+  .cart-empty { color: var(--muted); text-align: center; margin: auto 0; }
+
+  @media (max-width: 640px) {
+    .bar { flex-wrap: wrap; }
+    .search { order: 3; max-width: none; flex-basis: 100%; }
+    .cart-btn { margin-left: auto; }
+    .controls { margin-left: 0; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .meta { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Kiln <span>&amp;</span> Co.</div>
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr-only">Search products</span>
+      <input id="search" type="search" placeholder="Search mugs, vases, bowls…" autocomplete="off" />
+    </label>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart, 0 items">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="badge" id="badge">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div>
+      <h1>Handmade ceramics<br/>for everyday rituals</h1>
+      <p>Small-batch stoneware, thrown and glazed in our studio.</p>
+    </div>
+  </section>
+
+  <section class="filters" aria-label="Filters">
+    <div class="chips" id="chips" role="group" aria-label="Category"></div>
+    <div class="controls">
+      <label class="control">Max price
+        <input id="price" type="range" min="20" max="140" step="5" value="140" />
+        <output id="priceOut">$140</output>
+      </label>
+      <label class="control toggle"><input id="stock" type="checkbox" /> In stock only</label>
+      <label class="control">Sort
+        <select id="sort">
+          <option value="featured">Featured</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your cart</h2>
+    <button class="icon-btn" id="closeCart" aria-label="Close cart">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="lines" id="lines"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <button class="checkout" id="checkout" disabled>Checkout</button>
+  </div>
+</aside>
+
+<script>
+  const products = [
+    { id: 1, name: "Celadon Morning Mug", category: "Mugs", price: 34, img: "./img/mug.png", stock: true, tag: "Bestseller" },
+    { id: 2, name: "Ochre Bud Vase", category: "Vases", price: 58, img: "./img/vase.png", stock: true },
+    { id: 3, name: "Tidepool Serving Bowl", category: "Bowls", price: 92, img: "./img/bowl.png", stock: true, tag: "New" },
+    { id: 4, name: "Speckled Dinner Plates, Set of 3", category: "Plates", price: 120, img: "./img/plates.png", stock: false },
+    { id: 5, name: "Charcoal Teapot", category: "Teaware", price: 135, img: "./img/teapot.png", stock: true },
+    { id: 6, name: "Ribbed Satin Planter", category: "Planters", price: 46, img: "./img/planter.png", stock: true, tag: "New" },
+  ];
+  const categories = ["All", ...new Set(products.map(p => p.category))];
+  const state = { q: "", cat: "All", max: 140, stock: false, sort: "featured" };
+  const cart = new Map();
+  const $ = id => document.getElementById(id);
+  const fmt = n => "$" + n.toFixed(2);
+
+  $("chips").innerHTML = categories.map(c =>
+    `<button class="chip" data-cat="${c}" aria-pressed="${c === "All"}">${c}</button>`).join("");
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    state.cat = b.dataset.cat;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    render();
+  });
+  $("search").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+  $("price").addEventListener("input", e => { state.max = +e.target.value; $("priceOut").textContent = "$" + state.max; render(); });
+  $("stock").addEventListener("change", e => { state.stock = e.target.checked; render(); });
+  $("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+  function render() {
+    let list = products.filter(p =>
+      (state.cat === "All" || p.category === state.cat) &&
+      p.price <= state.max &&
+      (!state.stock || p.stock) &&
+      (p.name.toLowerCase().includes(state.q) || p.category.toLowerCase().includes(state.q)));
+    if (state.sort === "low") list.sort((a, b) => a.price - b.price);
+    if (state.sort === "high") list.sort((a, b) => b.price - a.price);
+    if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+
+    $("count").textContent = `${list.length} ${list.length === 1 ? "product" : "products"}`;
+    $("grid").innerHTML = list.length ? list.map((p, i) => `
+      <article class="card" style="animation-delay:${i * 60}ms">
+        <div class="media">
+          <img src="${p.img}" alt="${p.name}" loading="lazy" />
+          ${!p.stock ? `<span class="tag out">Sold out</span>` : p.tag ? `<span class="tag">${p.tag}</span>` : ""}
+        </div>
+        <div class="meta">
+          <div><h3>${p.name}</h3><div class="cat">${p.category}</div></div>
+          <div class="price">${fmt(p.price)}</div>
+        </div>
+        <button class="add" data-id="${p.id}" ${p.stock ? "" : "disabled"}>${p.stock ? "Add to cart" : "Sold out"}</button>
+      </article>`).join("")
+      : `<div class="empty"><p>No products match your filters.</p><button class="chip" id="reset">Clear filters</button></div>`;
+  }
+
+  $("grid").addEventListener("click", e => {
+    if (e.target.id === "reset") {
+      Object.assign(state, { q: "", cat: "All", max: 140, stock: false });
+      $("search").value = ""; $("price").value = 140; $("priceOut").textContent = "$140"; $("stock").checked = false;
+      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === "All"));
+      return render();
+    }
+    const btn = e.target.closest(".add"); if (!btn) return;
+    const id = +btn.dataset.id;
+    cart.set(id, (cart.get(id) || 0) + 1);
+    btn.textContent = "Added ✓"; btn.classList.add("added");
+    setTimeout(() => { btn.textContent = "Add to cart"; btn.classList.remove("added"); }, 1100);
+    updateCart(true);
+  });
+
+  function updateCart(bump) {
+    const count = [...cart.values()].reduce((a, b) => a + b, 0);
+    const badge = $("badge");
+    badge.textContent = count;
+    badge.classList.toggle("show", count > 0);
+    if (bump) { badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump"); }
+    $("cartBtn").setAttribute("aria-label", `Open cart, ${count} ${count === 1 ? "item" : "items"}`);
+
+    let subtotal = 0;
+    $("lines").innerHTML = cart.size ? [...cart].map(([id, qty]) => {
+      const p = products.find(x => x.id === id); subtotal += p.price * qty;
+      return `<div class="line">
+        <img src="${p.img}" alt="" />
+        <div class="info"><strong>${p.name}</strong><span>${fmt(p.price)}</span>
+          <div class="qty">
+            <button data-dec="${id}" aria-label="Decrease ${p.name}">−</button>
+            <span>${qty}</span>
+            <button data-inc="${id}" aria-label="Increase ${p.name}">+</button>
+          </div>
+        </div>
+        <div class="price">${fmt(p.price * qty)}</div>
+      </div>`;
+    }).join("") : `<p class="cart-empty">Your cart is empty.</p>`;
+    $("subtotal").textContent = fmt(subtotal);
+    $("checkout").disabled = !cart.size;
+  }
+
+  $("lines").addEventListener("click", e => {
+    const inc = e.target.dataset.inc, dec = e.target.dataset.dec;
+    if (inc) cart.set(+inc, cart.get(+inc) + 1);
+    if (dec) { const q = cart.get(+dec) - 1; q ? cart.set(+dec, q) : cart.delete(+dec); }
+    if (inc || dec) updateCart(false);
+  });
+
+  const openCart = open => {
+    $("drawer").classList.toggle("open", open);
+    $("scrim").classList.toggle("open", open);
+    $("drawer").setAttribute("aria-hidden", !open);
+    if (open) $("closeCart").focus(); else $("cartBtn").focus();
+  };
+  $("cartBtn").onclick = () => openCart(true);
+  $("closeCart").onclick = () => openCart(false);
+  $("scrim").onclick = () => openCart(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("drawer").classList.contains("open")) openCart(false); });
+  $("checkout").onclick = () => { $("checkout").textContent = "Order placed — thank you!"; cart.clear(); setTimeout(() => { updateCart(false); $("checkout").textContent = "Checkout"; }, 1400); };
+
+  render(); updateCart(false);
+</script>
+</body>
+</html>

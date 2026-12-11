@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard · Fieldbook</title>
+<style>
+  :root {
+    --bg: #f5f6f4;
+    --surface: #ffffff;
+    --ink: #1b1f1d;
+    --muted: #535b57;
+    --line: #dde1dd;
+    --primary: #1f6f5c;
+    --primary-soft: #e3f0ec;
+    --accent: #9a5b00;
+    --accent-soft: #fbf0df;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: "Geist", system-ui, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  a { color: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -48px; z-index: 50;
+    background: var(--ink); color: var(--surface);
+    padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 600;
+  }
+  .skip-link:focus { top: 12px; }
+
+  .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* Sidebar / nav */
+  .sidebar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--primary);
+    display: grid; place-items: center; color: var(--surface);
+  }
+  .menu-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font: inherit; font-weight: 500; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    min-height: 44px;
+  }
+  .nav-list { list-style: none; margin: 0; padding: 0; display: none; flex-direction: column; gap: 4px; }
+  .nav-list.open { display: flex; }
+  .nav-list a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; text-decoration: none;
+    color: var(--muted); font-weight: 500; min-height: 44px;
+  }
+  .nav-list a:hover { background: var(--bg); color: var(--ink); }
+  .nav-list a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-list svg { width: 18px; height: 18px; flex: none; }
+
+  /* Main */
+  .content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 16px 0;
+  }
+  .greeting p { margin: 0; color: var(--muted); }
+  .greeting h1 { margin: 2px 0 0; font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  .user {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 14px 4px 4px;
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  .user-meta { display: none; line-height: 1.25; }
+  .user-meta strong { display: block; font-size: 14px; }
+  .user-meta span { font-size: 13px; color: var(--muted); }
+
+  main { padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 20px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px;
+  }
+  h2 { font-size: 17px; margin: 0; line-height: 1.3; }
+  .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .panel-head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+  /* Stats */
+  .stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .stat-label { color: var(--muted); font-size: 14px; font-weight: 500; }
+  .stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .trend { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .trend.up { color: var(--primary); }
+  .trend.down { color: var(--accent); }
+  .trend span.muted { color: var(--muted); font-weight: 400; }
+
+  /* Chart */
+  .chart-wrap { width: 100%; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .bar { fill: var(--primary); transition: opacity .15s; }
+  .bar.current { fill: var(--accent); }
+  .bar-group:hover .bar, .bar-group:focus .bar { opacity: .8; }
+  .bar-group:focus { outline: none; }
+  .bar-group:focus-visible .bar-focus { stroke: var(--ink); stroke-width: 2; }
+  .axis-label { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .grid-line { stroke: var(--line); }
+  .chart-tooltip {
+    min-height: 24px; margin-top: 8px; font-size: 14px; color: var(--muted);
+  }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: 14px; padding: 6px 0; }
+  .mini-table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  .mini-table th, .mini-table td { padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+
+  /* Table */
+  .table-scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+  table.data { width: 100%; border-collapse: collapse; min-width: 620px; }
+  table.data caption { text-align: left; }
+  table.data th, table.data td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  table.data th:first-child, table.data td:first-child { padding-left: 0; }
+  table.data thead th { color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sort-btn {
+    font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
+  }
+  .sort-btn:hover { color: var(--ink); }
+  .sort-icon { width: 12px; height: 12px; opacity: .45; }
+  th[aria-sort="ascending"] .sort-icon, th[aria-sort="descending"] .sort-icon { opacity: 1; }
+  th[aria-sort="descending"] .sort-icon { transform: rotate(180deg); }
+  .client { font-weight: 600; }
+  .client small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .badge.paid { background: var(--primary-soft); color: var(--primary); }
+  .badge.pending { background: var(--accent-soft); color: var(--accent); }
+  .badge.overdue { background: var(--ink); color: var(--surface); }
+
+  @media (min-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .user-meta { display: block; }
+  }
+  @media (min-width: 960px) {
+    .shell { flex-direction: row; }
+    .sidebar {
+      width: 240px; flex: none; border-bottom: 0; border-right: 1px solid var(--line);
+      padding: 24px 16px; position: sticky; top: 0; height: 100vh; gap: 28px;
+    }
+    .menu-toggle { display: none; }
+    .nav-list { display: flex; }
+    .topbar { padding: 28px 32px 0; }
+    main { padding: 24px 32px 48px; gap: 24px; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand-row">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>
+        </span>
+        Fieldbook
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav-list">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Menu
+      </button>
+    </div>
+    <nav aria-label="Primary">
+      <ul class="nav-list" id="primary-nav-list">
+        <li><a href="#" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard</a></li>
+        <li><a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          Invoices</a></li>
+        <li><a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
+          Clients</a></li>
+        <li><a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v2M12 10v7M17 6v11"/></svg>
+          Reports</a></li>
+        <li><a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="greeting">
+        <p>Sunday, November 22</p>
+        <h1>Good afternoon, Maya</h1>
+      </div>
+      <div class="user">
+        <span class="avatar" aria-hidden="true">MC</span>
+        <span class="user-meta">
+          <strong>Maya Castellanos</strong>
+          <span>Owner · Castellanos Studio</span>
+        </span>
+        <span class="sr-only">Signed in as Maya Castellanos, Owner</span>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="sr-only">Key figures this month</h2>
+        <ul class="stats">
+          <li class="stat">
+            <span class="stat-label">Revenue (Nov)</span>
+            <span class="stat-value">$48,920</span>
+            <span class="trend up"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>Up 12.4% <span class="muted">vs October</span></span>
+          </li>
+          <li class="stat">
+            <span class="stat-label">Outstanding</span>
+            <span class="stat-value">$9,340</span>
+            <span class="trend down"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>Up 3 invoices <span class="muted">vs October</span></span>
+          </li>
+          <li class="stat">
+            <span class="stat-label">Active clients</span>
+            <span class="stat-value">27</span>
+            <span class="trend up"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>Up 2 <span class="muted">new this month</span></span>
+          </li>
+          <li class="stat">
+            <span class="stat-label">Avg. days to pay</span>
+            <span class="stat-value">14.2</span>
+            <span class="trend up"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>Down 1.8 days <span class="muted">faster</span></span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="chart-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="chart-heading">Monthly revenue</h2>
+            <p id="chart-desc">June to November 2026. Revenue grew from $31,200 to $48,920.</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch" style="background:var(--primary)"></i>Past months</span>
+            <span><i class="swatch" style="background:var(--accent)"></i>Current month</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart"></div>
+        <p class="chart-tooltip" id="chart-readout" aria-live="polite">Hover or focus a bar to see its value.</p>
+        <details>
+          <summary>View chart data as a table</summary>
+          <table class="mini-table">
+            <caption class="sr-only">Monthly revenue, June to November 2026</caption>
+            <thead><tr><th scope="col">Month</th><th scope="col">Revenue</th></tr></thead>
+            <tbody id="chart-data-body"></tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="table-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="table-heading">Recent invoices</h2>
+            <p>Select a column header to sort.</p>
+          </div>
+        </div>
+        <div class="table-scroll" role="region" aria-labelledby="table-heading" tabindex="0">
+          <table class="data">
+            <caption class="sr-only">Recent invoices with client, issue date, amount and status. Column headers are sortable buttons.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="id"><button class="sort-btn" type="button">Invoice<svg class="sort-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2 10 8H2z" fill="currentColor"/></svg></button></th>
+                <th scope="col" data-key="client"><button class="sort-btn" type="button">Client<svg class="sort-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2 10 8H2z" fill="currentColor"/></svg></button></th>
+                <th scope="col" data-key="date" aria-sort="descending"><button class="sort-btn" type="button">Issued<svg class="sort-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2 10 8H2z" fill="currentColor"/></svg></button></th>
+                <th scope="col" data-key="amount" class="num"><button class="sort-btn" type="button">Amount<svg class="sort-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2 10 8H2z" fill="currentColor"/></svg></button></th>
+                <th scope="col" data-key="status"><button class="sort-btn" type="button">Status<svg class="sort-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2 10 8H2z" fill="currentColor"/></svg></button></th>
+              </tr>
+            </thead>
+            <tbody id="invoice-body"></tbody>
+          </table>
+        </div>
+        <p class="sr-only" id="sort-status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // Mobile navigation toggle
+  const toggle = document.querySelector('.menu-toggle');
+  const navList = document.getElementById('primary-nav-list');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    navList.classList.toggle('open', !open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      toggle.setAttribute('aria-expanded', 'false');
+      navList.classList.remove('open');
+      toggle.focus();
+    }
+  });
+
+  // Chart
+  const revenue = [
+    { month: 'June', short: 'Jun', value: 31200 },
+    { month: 'July', short: 'Jul', value: 34650 },
+    { month: 'August', short: 'Aug', value: 33100 },
+    { month: 'September', short: 'Sep', value: 39800 },
+    { month: 'October', short: 'Oct', value: 43520 },
+    { month: 'November', short: 'Nov', value: 48920 },
+  ];
+  const fmt = (n) => '$' + n.toLocaleString('en-US');
+  const W = 640, H = 260, pad = { t: 12, r: 8, b: 32, l: 48 };
+  const max = 50000;
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  const slot = innerW / revenue.length, barW = Math.min(56, slot * 0.55);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-labelledby', 'chart-heading');
+  svg.setAttribute('aria-describedby', 'chart-desc');
+
+  [0, 10000, 20000, 30000, 40000, 50000].forEach((tick) => {
+    const y = pad.t + innerH - (tick / max) * innerH;
+    const line = document.createElementNS(ns, 'line');
+    Object.entries({ x1: pad.l, x2: W - pad.r, y1: y, y2: y, class: 'grid-line' }).forEach(([k, v]) => line.setAttribute(k, v));
+    line.setAttribute('aria-hidden', 'true');
+    svg.appendChild(line);
+    const label = document.createElementNS(ns, 'text');
+    Object.entries({ x: pad.l - 8, y: y + 4, 'text-anchor': 'end', class: 'axis-label', 'aria-hidden': 'true' }).forEach(([k, v]) => label.setAttribute(k, v));
+    label.textContent = tick === 0 ? '0' : tick / 1000 + 'k';
+    svg.appendChild(label);
+  });
+
+  const readout = document.getElementById('chart-readout');
+  revenue.forEach((d, i) => {
+    const h = (d.value / max) * innerH;
+    const x = pad.l + slot * i + (slot - barW) / 2;
+    const y = pad.t + innerH - h;
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'bar-group');
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'img');
+    g.setAttribute('aria-label', `${d.month}: ${fmt(d.value)}`);
+    const rect = document.createElementNS(ns, 'rect');
+    Object.entries({ x, y, width: barW, height: h, rx: 6, class: 'bar' + (i === revenue.length - 1 ? ' current' : '') }).forEach(([k, v]) => rect.setAttribute(k, v));
+    const focusRing = document.createElementNS(ns, 'rect');
+    Object.entries({ x: x - 3, y: y - 3, width: barW + 6, height: h + 6, rx: 8, fill: 'none', class: 'bar-focus' }).forEach(([k, v]) => focusRing.setAttribute(k, v));
+    const label = document.createElementNS(ns, 'text');
+    Object.entries({ x: x + barW / 2, y: H - 10, 'text-anchor': 'middle', class: 'axis-label', 'aria-hidden': 'true' }).forEach(([k, v]) => label.setAttribute(k, v));
+    label.textContent = d.short;
+    g.append(rect, focusRing);
+    svg.append(g, label);
+    const show = () => { readout.textContent = `${d.month} 2026: ${fmt(d.value)}`; };
+    g.addEventListener('mouseenter', show);
+    g.addEventListener('focus', show);
+  });
+  document.getElementById('chart').appendChild(svg);
+
+  document.getElementById('chart-data-body').innerHTML = revenue
+    .map((d) => `<tr><th scope="row">${d.month}</th><td>${fmt(d.value)}</td></tr>`)
+    .join('');
+
+  // Sortable table
+  const invoices = [
+    { id: 'INV-1048', client: 'Northwind Bakery', contact: 'Ada Osei', date: '2026-11-20', amount: 4200, status: 'Pending' },
+    { id: 'INV-1047', client: 'Harbor & Pine', contact: 'Luis Ortega', date: '2026-11-17', amount: 7850, status: 'Paid' },
+    { id: 'INV-1046', client: 'Kettle Coffee Co.', contact: 'Priya Nair', date: '2026-11-12', amount: 1640, status: 'Paid' },
+    { id: 'INV-1045', client: 'Greenline Transit', contact: 'Sam Whitfield', date: '2026-11-08', amount: 12300, status: 'Pending' },
+    { id: 'INV-1044', client: 'Oakridge Dental', contact: 'Mei Tanaka', date: '2026-10-28', amount: 3500, status: 'Overdue' },
+    { id: 'INV-1043', client: 'Bluebird Florals', contact: 'Jonah Reyes', date: '2026-10-21', amount: 980, status: 'Paid' },
+  ];
+  const body = document.getElementById('invoice-body');
+  const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  function render(rows) {
+    body.innerHTML = rows.map((r) => `
+      <tr>
+        <td>${r.id}</td>
+        <td class="client">${r.client}<small>${r.contact}</small></td>
+        <td><time datetime="${r.date}">${dateFmt.format(new Date(r.date + 'T12:00:00'))}</time></td>
+        <td class="num">${fmt(r.amount)}</td>
+        <td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td>
+      </tr>`).join('');
+  }
+  const headers = document.querySelectorAll('table.data thead th');
+  const sortStatus = document.getElementById('sort-status');
+  headers.forEach((th) => {
+    th.querySelector('button').addEventListener('click', () => {
+      const key = th.dataset.key;
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      headers.forEach((h) => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', dir);
+      const sorted = [...invoices].sort((a, b) => {
+        const av = a[key], bv = b[key];
+        const cmp = typeof av === 'number' ? av - bv : String(av).localeCompare(String(bv));
+        return dir === 'ascending' ? cmp : -cmp;
+      });
+      render(sorted);
+      sortStatus.textContent = `Sorted by ${th.textContent.trim()}, ${dir}.`;
+    });
+  });
+  render([...invoices].sort((a, b) => b.date.localeCompare(a.date)));
+</script>
+</body>
+</html>

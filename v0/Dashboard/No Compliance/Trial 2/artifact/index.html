@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: '#0F6B5C',
+          ink: '#18201E',
+          muted: '#65706C',
+          canvas: '#F3F5F4',
+          accent: '#E0942B',
+        },
+        fontFamily: { sans: ['Geist', 'system-ui', 'sans-serif'], mono: ['Geist Mono', 'monospace'] },
+      },
+    },
+  };
+</script>
+<style>
+  body { font-family: Geist, system-ui, sans-serif; }
+  .nav-link[aria-current="page"] { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-link[aria-current="page"] .dot { opacity: 1; }
+  .fade { opacity: 0; transform: translateY(6px); animation: in .45s ease forwards; }
+  @keyframes in { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; transform: none; } }
+</style>
+</head>
+<body class="bg-canvas text-ink antialiased">
+<div class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-60 -translate-x-full bg-brand text-white/75 flex flex-col transition-transform md:translate-x-0 md:static">
+    <div class="flex items-center gap-2 px-5 h-16 text-white font-semibold tracking-tight">
+      <span class="grid place-items-center w-7 h-7 rounded-md bg-white text-brand text-sm font-bold">L</span>
+      Ledgerly
+    </div>
+    <nav aria-label="Main" class="flex-1 px-3 py-2">
+      <ul class="flex flex-col gap-1 text-sm">
+        <li><a href="#" aria-current="page" class="nav-link flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><span class="dot w-1.5 h-1.5 rounded-full bg-accent opacity-0"></span>Overview</a></li>
+        <li><a href="#" class="nav-link flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><span class="dot w-1.5 h-1.5 rounded-full bg-accent opacity-0"></span>Orders</a></li>
+        <li><a href="#" class="nav-link flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><span class="dot w-1.5 h-1.5 rounded-full bg-accent opacity-0"></span>Customers</a></li>
+        <li><a href="#" class="nav-link flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><span class="dot w-1.5 h-1.5 rounded-full bg-accent opacity-0"></span>Products</a></li>
+        <li><a href="#" class="nav-link flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><span class="dot w-1.5 h-1.5 rounded-full bg-accent opacity-0"></span>Reports</a></li>
+        <li><a href="#" class="nav-link flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><span class="dot w-1.5 h-1.5 rounded-full bg-accent opacity-0"></span>Settings</a></li>
+      </ul>
+    </nav>
+    <div class="m-3 rounded-lg bg-white/10 p-4 text-xs leading-relaxed">
+      <p class="text-white font-medium">Pro plan</p>
+      <p>18 of 25 seats in use</p>
+      <div class="mt-2 h-1.5 rounded-full bg-white/20"><div class="h-full w-[72%] rounded-full bg-accent"></div></div>
+    </div>
+  </aside>
+  <div id="scrim" class="fixed inset-0 z-20 bg-ink/40 hidden md:hidden"></div>
+
+  <!-- Main -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-16 bg-white border-b border-ink/10 flex items-center justify-between gap-4 px-4 md:px-8">
+      <div class="flex items-center gap-3">
+        <button id="menuBtn" class="md:hidden -ml-1 p-2 rounded-md hover:bg-canvas" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <label class="relative hidden sm:block">
+          <span class="sr-only">Search</span>
+          <input type="search" placeholder="Search orders, customers…" class="w-64 rounded-md border border-ink/15 bg-canvas px-3 py-1.5 text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/40" />
+        </label>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right leading-tight">
+          <p class="text-sm font-medium">Maya Chen</p>
+          <p class="text-xs text-muted">Operations Lead</p>
+        </div>
+        <span class="grid place-items-center w-9 h-9 rounded-full bg-accent text-ink text-sm font-semibold" aria-hidden="true">MC</span>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 md:p-8 flex flex-col gap-6">
+      <div class="flex flex-wrap items-end justify-between gap-3 fade">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-balance">Good morning, Maya</h1>
+          <p class="text-sm text-muted leading-relaxed">Here&apos;s how the store is doing over the last 30 days.</p>
+        </div>
+        <div class="flex gap-1 rounded-md bg-white p-1 border border-ink/10 text-sm" role="group" aria-label="Date range">
+          <button class="range px-3 py-1 rounded" data-r="7">7d</button>
+          <button class="range px-3 py-1 rounded bg-brand text-white" data-r="30" aria-pressed="true">30d</button>
+          <button class="range px-3 py-1 rounded" data-r="90">90d</button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <section aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <article class="fade rounded-lg bg-white border border-ink/10 p-5" style="animation-delay:.05s">
+          <h2 class="text-sm text-muted">Revenue</h2>
+          <p class="mt-2 text-2xl font-semibold font-mono tabular-nums">$84,210</p>
+          <p class="mt-1 text-xs"><span class="text-brand font-medium">+12.4%</span> <span class="text-muted">vs prior period</span></p>
+        </article>
+        <article class="fade rounded-lg bg-white border border-ink/10 p-5" style="animation-delay:.1s">
+          <h2 class="text-sm text-muted">Orders</h2>
+          <p class="mt-2 text-2xl font-semibold font-mono tabular-nums">1,342</p>
+          <p class="mt-1 text-xs"><span class="text-brand font-medium">+6.1%</span> <span class="text-muted">vs prior period</span></p>
+        </article>
+        <article class="fade rounded-lg bg-white border border-ink/10 p-5" style="animation-delay:.15s">
+          <h2 class="text-sm text-muted">New customers</h2>
+          <p class="mt-2 text-2xl font-semibold font-mono tabular-nums">287</p>
+          <p class="mt-1 text-xs"><span class="text-accent font-medium">−3.2%</span> <span class="text-muted">vs prior period</span></p>
+        </article>
+        <article class="fade rounded-lg bg-white border border-ink/10 p-5" style="animation-delay:.2s">
+          <h2 class="text-sm text-muted">Avg. order value</h2>
+          <p class="mt-2 text-2xl font-semibold font-mono tabular-nums">$62.75</p>
+          <p class="mt-1 text-xs"><span class="text-brand font-medium">+5.9%</span> <span class="text-muted">vs prior period</span></p>
+        </article>
+      </section>
+
+      <!-- Chart -->
+      <section class="fade rounded-lg bg-white border border-ink/10 p-5" style="animation-delay:.25s" aria-labelledby="chartTitle">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="chartTitle" class="font-semibold">Revenue over time</h2>
+          <div class="flex items-center gap-4 text-xs text-muted">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-brand"></span>This period</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-accent"></span>Previous</span>
+          </div>
+        </div>
+        <div class="mt-4 h-72"><canvas id="chart" role="img" aria-label="Line chart of daily revenue, this period versus previous period"></canvas></div>
+      </section>
+
+      <!-- Table -->
+      <section class="fade rounded-lg bg-white border border-ink/10" style="animation-delay:.3s" aria-labelledby="tableTitle">
+        <div class="flex items-center justify-between p-5">
+          <h2 id="tableTitle" class="font-semibold">Recent orders</h2>
+          <a href="#" class="text-sm text-brand font-medium hover:underline">View all</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-left text-muted border-y border-ink/10 bg-canvas/60">
+              <tr>
+                <th scope="col" class="px-5 py-2.5 font-medium">Order</th>
+                <th scope="col" class="px-5 py-2.5 font-medium">Customer</th>
+                <th scope="col" class="px-5 py-2.5 font-medium">Date</th>
+                <th scope="col" class="px-5 py-2.5 font-medium">Status</th>
+                <th scope="col" class="px-5 py-2.5 font-medium text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-ink/10"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  const orders = [
+    ['#10482', 'Jordan Ellis', 'Nov 22', 'Paid', 148.00],
+    ['#10481', 'Priya Natarajan', 'Nov 22', 'Pending', 62.50],
+    ['#10480', 'Lucas Moreau', 'Nov 21', 'Paid', 310.20],
+    ['#10479', 'Amara Okafor', 'Nov 21', 'Refunded', 45.00],
+    ['#10478', 'Sven Lindqvist', 'Nov 20', 'Paid', 89.99],
+    ['#10477', 'Hana Sato', 'Nov 20', 'Pending', 124.75],
+  ];
+  const badge = {
+    Paid: 'bg-brand/10 text-brand',
+    Pending: 'bg-accent/15 text-[#8a5512]',
+    Refunded: 'bg-ink/5 text-muted',
+  };
+  document.getElementById('rows').innerHTML = orders.map(([id, name, date, status, amt]) => `
+    <tr class="hover:bg-canvas/60">
+      <td class="px-5 py-3 font-mono text-muted">${id}</td>
+      <td class="px-5 py-3 font-medium whitespace-nowrap">${name}</td>
+      <td class="px-5 py-3 text-muted whitespace-nowrap">${date}</td>
+      <td class="px-5 py-3"><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${badge[status]}">${status}</span></td>
+      <td class="px-5 py-3 text-right font-mono tabular-nums">$${amt.toFixed(2)}</td>
+    </tr>`).join('');
+
+  // Seeded series so the chart is stable across reloads
+  function series(n, base, seed) {
+    let s = seed; const out = [];
+    for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; out.push(Math.round(base + Math.sin(i / 3) * base * 0.18 + (s / 233280 - 0.5) * base * 0.3 + i * base * 0.006)); }
+    return out;
+  }
+  const ctx = document.getElementById('chart');
+  let chart;
+  function draw(days) {
+    const labels = Array.from({ length: days }, (_, i) => {
+      const d = new Date(2026, 10, 22); d.setDate(d.getDate() - (days - 1 - i));
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    });
+    const data = { labels, datasets: [
+      { label: 'This period', data: series(days, 2800, 7), borderColor: '#0F6B5C', backgroundColor: 'rgba(15,107,92,0.08)', fill: true, tension: 0.35, borderWidth: 2, pointRadius: 0 },
+      { label: 'Previous', data: series(days, 2500, 42), borderColor: '#E0942B', borderDash: [4, 4], tension: 0.35, borderWidth: 1.5, pointRadius: 0 },
+    ]};
+    if (chart) { chart.data = data; chart.update(); return; }
+    chart = new Chart(ctx, {
+      type: 'line', data,
+      options: {
+        responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toLocaleString()}` } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#65706C', maxTicksLimit: 8, font: { family: 'Geist' } } },
+          y: { grid: { color: 'rgba(24,32,30,0.06)' }, border: { display: false }, ticks: { color: '#65706C', callback: v => '$' + (v / 1000) + 'k', font: { family: 'Geist' } } },
+        },
+      },
+    });
+  }
+  draw(30);
+
+  document.querySelectorAll('.range').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.range').forEach(b => { b.classList.remove('bg-brand', 'text-white'); b.removeAttribute('aria-pressed'); });
+    btn.classList.add('bg-brand', 'text-white'); btn.setAttribute('aria-pressed', 'true');
+    draw(Number(btn.dataset.r));
+  }));
+
+  const sidebar = document.getElementById('sidebar'), scrim = document.getElementById('scrim'), menuBtn = document.getElementById('menuBtn');
+  function toggle(open) {
+    sidebar.classList.toggle('-translate-x-full', !open);
+    scrim.classList.toggle('hidden', !open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+  menuBtn.addEventListener('click', () => toggle(sidebar.classList.contains('-translate-x-full')));
+  scrim.addEventListener('click', () => toggle(false));
+
+  document.querySelectorAll('.nav-link').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.nav-link').forEach(l => l.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+    if (window.innerWidth < 768) toggle(false);
+  }));
+</script>
+</body>
+</html>

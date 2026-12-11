@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shop all — Field &amp; Kiln</title>
+<style>
+  :root {
+    --ink: #1b1f24;
+    --ink-2: #4a525c;
+    --surface: #ffffff;
+    --muted: #f2f3f5;
+    --line: #d5d9de;
+    --control: #6b7480;
+    --primary: #1f3a5f;
+    --primary-hover: #162b47;
+    --accent: #8a4b0f;
+    --focus: #1f3a5f;
+    --radius: 0.5rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--surface); color: var(--ink); font-family: "Geist", system-ui, sans-serif; font-size: 100%; }
+  body { margin: 0; line-height: 1.5; }
+  img { max-width: 100%; display: block; }
+  button, input, select { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+  .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--primary); color: var(--surface); padding: 0.75rem 1rem; border-radius: var(--radius); font-weight: 600; text-decoration: none; }
+  .skip-link:focus { top: 1rem; }
+
+  /* Header */
+  .site-header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .header-inner { max-width: 80rem; margin: 0 auto; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+  .brand-mark { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--primary); display: grid; place-items: center; color: var(--surface); font-size: 0.875rem; }
+  .search { flex: 1 1 16rem; order: 3; display: flex; }
+  .search-field { position: relative; width: 100%; }
+  .search-field svg { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--ink-2); pointer-events: none; }
+  .search input { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem 0.5rem 2.5rem; border: 1px solid var(--control); border-radius: 999px; background: var(--surface); }
+  .search input::placeholder { color: var(--ink-2); }
+  .cart-btn { margin-left: auto; position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: 999px; background: var(--surface); cursor: pointer; font-weight: 600; }
+  .cart-btn:hover { background: var(--muted); }
+  .cart-count { min-width: 1.5rem; height: 1.5rem; padding: 0 0.375rem; border-radius: 999px; background: var(--primary); color: var(--surface); font-size: 0.8125rem; display: inline-grid; place-items: center; }
+  @media (min-width: 48rem) {
+    .search { order: 0; max-width: 32rem; margin: 0 auto; }
+    .cart-btn { margin-left: 0; }
+  }
+
+  /* Layout */
+  main { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+  .lede { margin: 0.5rem 0 0; color: var(--ink-2); max-width: 40rem; text-wrap: pretty; }
+  .layout { display: grid; gap: 2rem; }
+  @media (min-width: 60rem) { .layout { grid-template-columns: 15rem 1fr; } }
+
+  /* Filters */
+  .filters-toggle { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); font-weight: 600; cursor: pointer; }
+  @media (min-width: 60rem) { .filters-toggle { display: none; } }
+  .filters { display: none; }
+  .filters.open { display: flex; }
+  @media (min-width: 60rem) { .filters { display: flex; } }
+  .filters { flex-direction: column; gap: 1.5rem; }
+  .filters h2 { font-size: 1rem; margin: 0; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+  legend { font-weight: 600; margin-bottom: 0.5rem; padding: 0; }
+  .option { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; cursor: pointer; }
+  .option input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--primary); cursor: pointer; }
+  .clear-btn { align-self: flex-start; min-height: 2.75rem; padding: 0 0.25rem; background: none; border: 0; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; cursor: pointer; }
+
+  /* Toolbar */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+  .result-count { margin: 0; color: var(--ink-2); }
+  .sort { display: flex; align-items: center; gap: 0.5rem; }
+  .sort select { min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+
+  /* Products */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+  .card { display: flex; flex-direction: column; height: 100%; }
+  .card-media { position: relative; aspect-ratio: 1; background: var(--muted); border-radius: var(--radius); overflow: hidden; }
+  .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 300ms ease; }
+  .card:hover .card-media img { transform: scale(1.03); }
+  .badge { position: absolute; top: 0.75rem; left: 0.75rem; background: var(--surface); color: var(--ink); font-size: 0.8125rem; font-weight: 600; padding: 0.25rem 0.625rem; border-radius: 999px; border: 1px solid var(--line); }
+  .card-body { display: flex; flex-direction: column; gap: 0.25rem; padding-top: 0.875rem; flex: 1; }
+  .card-cat { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+  .card h3 { margin: 0; font-size: 1.0625rem; line-height: 1.3; }
+  .price { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+  .price .was { font-weight: 400; color: var(--ink-2); text-decoration: line-through; margin-left: 0.375rem; font-size: 0.9375rem; }
+  .price .now { color: var(--accent); }
+  .add-btn { margin-top: auto; min-height: 2.75rem; width: 100%; border: 0; border-radius: var(--radius); background: var(--primary); color: var(--surface); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .card-body .add-btn { margin-top: 0.75rem; }
+  .add-btn:hover { background: var(--primary-hover); }
+  .add-btn[aria-disabled="true"] { background: var(--muted); color: var(--ink-2); border: 1px solid var(--line); cursor: not-allowed; }
+  .empty { padding: 3rem 1rem; text-align: center; border: 1px dashed var(--control); border-radius: var(--radius); }
+  .empty h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+  .empty p { margin: 0 0 1rem; color: var(--ink-2); }
+
+  /* Cart dialog */
+  dialog.cart { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(26rem, 100%); max-width: 100%; border: 0; padding: 0; background: var(--surface); color: var(--ink); }
+  dialog.cart::backdrop { background: rgb(27 31 36 / 0.55); }
+  .cart-inner { display: flex; flex-direction: column; height: 100%; }
+  .cart-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
+  .cart-head h2 { margin: 0; font-size: 1.25rem; }
+  .icon-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid transparent; background: none; border-radius: var(--radius); cursor: pointer; }
+  .icon-btn:hover { background: var(--muted); }
+  .cart-items { list-style: none; margin: 0; padding: 0 1.25rem; overflow-y: auto; flex: 1; }
+  .cart-item { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.875rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .cart-item img { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius); background: var(--muted); }
+  .cart-item h3 { margin: 0; font-size: 1rem; }
+  .cart-item .line-price { margin: 0.125rem 0 0.5rem; color: var(--ink-2); }
+  .qty-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--control); border-radius: var(--radius); }
+  .qty button { width: 2.75rem; height: 2.75rem; border: 0; background: none; cursor: pointer; font-size: 1.125rem; }
+  .qty output { min-width: 2rem; text-align: center; font-weight: 600; }
+  .remove-btn { min-height: 2.75rem; background: none; border: 0; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .cart-empty { padding: 2rem 1.25rem; color: var(--ink-2); }
+  .cart-foot { padding: 1.25rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.75rem; }
+  .subtotal { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.125rem; margin: 0; }
+  .cart-foot .note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  @media (forced-colors: active) {
+    .add-btn, .cart-count { border: 1px solid ButtonText; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to products</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">F</span>Field &amp; Kiln</a>
+
+    <form class="search" role="search" aria-label="Products" onsubmit="event.preventDefault()">
+      <div class="search-field">
+        <label for="search" class="sr-only">Search products</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search mugs, linen, candles…" autocomplete="off" />
+      </div>
+    </form>
+
+    <button type="button" class="cart-btn" id="cartBtn" aria-haspopup="dialog" aria-controls="cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+      <span>Cart</span>
+      <span class="cart-count" id="cartCount" aria-hidden="true">0</span>
+      <span class="sr-only" id="cartCountSr">, 0 items</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="page-head">
+    <div>
+      <h1>Shop all</h1>
+      <p class="lede">Small-batch ceramics and woven goods for everyday use, made by independent studios.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside aria-labelledby="filtersHeading">
+      <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filters">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Filters
+      </button>
+      <div class="filters" id="filters">
+        <h2 id="filtersHeading">Filters</h2>
+
+        <fieldset id="categoryFilters">
+          <legend>Category</legend>
+        </fieldset>
+
+        <fieldset>
+          <legend>Price</legend>
+          <label class="option"><input type="radio" name="price" value="all" checked /> Any price</label>
+          <label class="option"><input type="radio" name="price" value="0-30" /> Under $30</label>
+          <label class="option"><input type="radio" name="price" value="30-60" /> $30 to $60</label>
+          <label class="option"><input type="radio" name="price" value="60-9999" /> Over $60</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Availability</legend>
+          <label class="option"><input type="checkbox" id="inStock" /> In stock only</label>
+          <label class="option"><input type="checkbox" id="onSale" /> On sale</label>
+        </fieldset>
+
+        <button type="button" class="clear-btn" id="clearFilters">Clear all filters</button>
+      </div>
+    </aside>
+
+    <section aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" class="sr-only">Products</h2>
+      <div class="toolbar">
+        <p class="result-count" id="resultCount" role="status" aria-live="polite"></p>
+        <div class="sort">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+      <ul class="grid" id="grid"></ul>
+      <div class="empty" id="empty" hidden>
+        <h2>No products match</h2>
+        <p>Try a different search term or clear your filters.</p>
+        <button type="button" class="add-btn" style="width:auto;padding:0 1.25rem" id="emptyClear">Clear search and filters</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog class="cart" id="cart" aria-labelledby="cartHeading">
+  <div class="cart-inner">
+    <div class="cart-head">
+      <h2 id="cartHeading">Your cart</h2>
+      <button type="button" class="icon-btn" id="closeCart" aria-label="Close cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <ul class="cart-items" id="cartItems"></ul>
+    <p class="cart-empty" id="cartEmpty">Your cart is empty.</p>
+    <div class="cart-foot" id="cartFoot" hidden>
+      <p class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></p>
+      <p class="note">Shipping and taxes calculated at checkout.</p>
+      <button type="button" class="add-btn" id="checkout">Checkout</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="sr-only" role="status" aria-live="polite" id="announcer"></div>
+
+<script>
+  const products = [
+    { id: "mug", name: "Speckled stoneware mug", category: "Kitchen", price: 28, img: "./img/mug.png", alt: "Slate-blue speckled stoneware mug", stock: true },
+    { id: "bowls", name: "Matte serving bowls, set of 2", category: "Kitchen", price: 54, img: "./img/bowl.png", alt: "Two stacked matte white ceramic bowls", stock: true },
+    { id: "vase", name: "Ochre bud vase", category: "Decor", price: 42, was: 56, img: "./img/vase.png", alt: "Tall ochre glazed vase holding a dried stem", stock: true },
+    { id: "throw", name: "Striped linen throw", category: "Textiles", price: 98, img: "./img/throw.png", alt: "Folded navy and white striped linen throw", stock: true },
+    { id: "candle", name: "Cedar soy candle", category: "Decor", price: 24, img: "./img/candle.png", alt: "Gray ceramic candle vessel with wooden lid", stock: false },
+    { id: "planter", name: "Concrete succulent planter", category: "Decor", price: 32, was: 40, img: "./img/planter.png", alt: "Small concrete planter with a green succulent", stock: true },
+    { id: "towels", name: "Waffle tea towels, set of 3", category: "Textiles", price: 26, img: "./img/towels.png", alt: "Stack of white, gray and slate blue waffle towels", stock: true },
+    { id: "plates", name: "Rimmed dinner plates, set of 4", category: "Kitchen", price: 86, img: "./img/plates.png", alt: "Stack of speckled off-white plates with dark rims", stock: true },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const cart = new Map();
+  let lastFocus = null;
+
+  const categories = [...new Set(products.map((p) => p.category))];
+  $("categoryFilters").insertAdjacentHTML("beforeend", categories.map((c) =>
+    `<label class="option"><input type="checkbox" name="category" value="${c}" /> ${c} <span class="sr-only">category</span></label>`
+  ).join(""));
+
+  function getFiltered() {
+    const q = $("search").value.trim().toLowerCase();
+    const cats = [...document.querySelectorAll('input[name="category"]:checked')].map((i) => i.value);
+    const [min, max] = (document.querySelector('input[name="price"]:checked').value === "all" ? "0-99999" : document.querySelector('input[name="price"]:checked').value).split("-").map(Number);
+    let list = products.filter((p) =>
+      (!q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) &&
+      (!cats.length || cats.includes(p.category)) &&
+      p.price >= min && p.price < max &&
+      (!$("inStock").checked || p.stock) &&
+      (!$("onSale").checked || p.was)
+    );
+    const sort = $("sort").value;
+    if (sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
+    if (sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+    if (sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  }
+
+  function priceHtml(p) {
+    if (!p.was) return `<p class="price">${money(p.price)}</p>`;
+    return `<p class="price"><span class="sr-only">Sale price </span><span class="now">${money(p.price)}</span><span class="was"><span class="sr-only">, was </span>${money(p.was)}</span></p>`;
+  }
+
+  function renderProducts() {
+    const list = getFiltered();
+    $("grid").innerHTML = list.map((p) => `
+      <li>
+        <article class="card" aria-labelledby="name-${p.id}">
+          <div class="card-media">
+            <img src="${p.img}" alt="${p.alt}" width="600" height="600" loading="lazy" />
+            ${p.was ? '<span class="badge">Sale</span>' : !p.stock ? '<span class="badge">Sold out</span>' : ""}
+          </div>
+          <div class="card-body">
+            <p class="card-cat">${p.category}</p>
+            <h3 id="name-${p.id}">${p.name}</h3>
+            ${priceHtml(p)}
+            ${p.stock
+              ? `<button type="button" class="add-btn" data-add="${p.id}">Add to cart<span class="sr-only">: ${p.name}</span></button>`
+              : `<button type="button" class="add-btn" aria-disabled="true">Sold out<span class="sr-only">: ${p.name}</span></button>`}
+          </div>
+        </article>
+      </li>`).join("");
+    $("empty").hidden = list.length > 0;
+    $("grid").hidden = list.length === 0;
+    $("resultCount").textContent = `${list.length} ${list.length === 1 ? "product" : "products"}`;
+  }
+
+  function cartTotals() {
+    let count = 0, total = 0;
+    cart.forEach((qty, id) => { count += qty; total += qty * products.find((p) => p.id === id).price; });
+    return { count, total };
+  }
+
+  function renderCart() {
+    const { count, total } = cartTotals();
+    $("cartCount").textContent = count;
+    $("cartCountSr").textContent = `, ${count} ${count === 1 ? "item" : "items"}`;
+    $("cartEmpty").hidden = count > 0;
+    $("cartFoot").hidden = count === 0;
+    $("subtotal").textContent = money(total);
+    $("cartItems").innerHTML = [...cart].map(([id, qty]) => {
+      const p = products.find((x) => x.id === id);
+      return `
+        <li class="cart-item">
+          <img src="${p.img}" alt="" />
+          <div>
+            <h3>${p.name}</h3>
+            <p class="line-price">${money(p.price * qty)}</p>
+            <div class="qty-row">
+              <div class="qty" role="group" aria-label="Quantity for ${p.name}">
+                <button type="button" data-dec="${id}" aria-label="Decrease quantity of ${p.name}">&minus;</button>
+                <output aria-live="polite" aria-label="Quantity">${qty}</output>
+                <button type="button" data-inc="${id}" aria-label="Increase quantity of ${p.name}">+</button>
+              </div>
+              <button type="button" class="remove-btn" data-remove="${id}">Remove<span class="sr-only"> ${p.name}</span></button>
+            </div>
+          </div>
+        </li>`;
+    }).join("");
+  }
+
+  function announce(msg) {
+    $("announcer").textContent = "";
+    requestAnimationFrame(() => { $("announcer").textContent = msg; });
+  }
+
+  function setQty(id, qty) {
+    if (qty <= 0) cart.delete(id); else cart.set(id, qty);
+    renderCart();
+  }
+
+  let searchTimer;
+  $("search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderProducts, 250); });
+  $("filters").addEventListener("change", renderProducts);
+  $("sort").addEventListener("change", renderProducts);
+
+  function clearAll(includeSearch) {
+    document.querySelectorAll('#filters input[type="checkbox"]').forEach((i) => (i.checked = false));
+    document.querySelector('input[name="price"][value="all"]').checked = true;
+    if (includeSearch) $("search").value = "";
+    renderProducts();
+  }
+  $("clearFilters").addEventListener("click", () => clearAll(false));
+  $("emptyClear").addEventListener("click", () => { clearAll(true); $("search").focus(); });
+
+  $("filtersToggle").addEventListener("click", (e) => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+    $("filters").classList.toggle("open", open);
+  });
+
+  $("grid").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-add]");
+    if (!btn) return;
+    const p = products.find((x) => x.id === btn.dataset.add);
+    setQty(p.id, (cart.get(p.id) || 0) + 1);
+    const { count } = cartTotals();
+    announce(`${p.name} added to cart. Cart has ${count} ${count === 1 ? "item" : "items"}.`);
+  });
+
+  $("cartItems").addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    const id = t.dataset.inc || t.dataset.dec || t.dataset.remove;
+    const p = products.find((x) => x.id === id);
+    if (t.dataset.inc) { setQty(id, cart.get(id) + 1); focusIn(`[data-inc="${id}"]`); }
+    if (t.dataset.dec) {
+      const next = cart.get(id) - 1;
+      setQty(id, next);
+      next > 0 ? focusIn(`[data-dec="${id}"]`) : (announce(`${p.name} removed from cart.`), $("closeCart").focus());
+    }
+    if (t.dataset.remove) { setQty(id, 0); announce(`${p.name} removed from cart.`); $("closeCart").focus(); }
+  });
+  function focusIn(sel) { $("cartItems").querySelector(sel)?.focus(); }
+
+  const dialog = $("cart");
+  $("cartBtn").addEventListener("click", () => { lastFocus = document.activeElement; dialog.showModal(); $("closeCart").focus(); });
+  $("closeCart").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => (lastFocus || $("cartBtn")).focus());
+  $("checkout").addEventListener("click", () => announce("Checkout is not available in this demo."));
+
+  renderProducts();
+  renderCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Overview – Tidewater dashboard</title>
+<style>
+  :root {
+    --primary: #0E5A61;   /* 7.9:1 on white */
+    --accent: #A84B0C;    /* 5.6:1 on white */
+    --ink: #1B2328;
+    --surface: #FFFFFF;
+    --bg: #F2F4F5;
+    --muted: color-mix(in srgb, var(--ink) 78%, var(--surface)); /* ~6.5:1 */
+    --line: color-mix(in srgb, var(--ink) 14%, var(--surface));
+    --primary-tint: color-mix(in srgb, var(--primary) 10%, var(--surface));
+    --accent-tint: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; font-family: "Geist", system-ui, sans-serif; color: var(--ink);
+    font-size: 16px; line-height: 1.5; background: var(--bg);
+  }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -60px; z-index: 100;
+    background: var(--primary); color: var(--surface); padding: 10px 16px;
+    border-radius: 6px; font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+
+  .shell { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 24px; padding: 20px 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--primary); text-decoration: none; padding: 4px 8px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--primary); display: grid; place-items: center; }
+  .brand-mark svg { width: 16px; height: 16px; }
+  .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .nav-list a {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;
+    color: var(--ink); text-decoration: none; font-weight: 500; min-height: 44px;
+  }
+  .nav-list a:hover { background: var(--bg); }
+  .nav-list a[aria-current="page"] { background: var(--primary); color: var(--surface); }
+  .nav-list svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  /* Main column */
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .menu-btn {
+    display: none; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; font-weight: 500; cursor: pointer;
+  }
+  .menu-btn svg { width: 20px; height: 20px; }
+  .user { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--primary-tint); color: var(--primary);
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .user-name { font-weight: 600; line-height: 1.3; }
+  .user-role { color: var(--muted); font-size: 14px; line-height: 1.3; }
+
+  main { padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 28px; max-width: 1200px; width: 100%; }
+  main:focus { outline: none; }
+  .page-head h1 { margin: 0; font-size: 28px; line-height: 1.2; text-wrap: balance; }
+  .page-head p { margin: 6px 0 0; color: var(--muted); }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  h2 { font-size: 18px; margin: 0; line-height: 1.3; }
+
+  /* Stats */
+  .stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .stat-label { color: var(--muted); font-size: 14px; font-weight: 500; }
+  .stat-value { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .trend { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
+  .trend svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .trend.good { color: var(--primary); }
+  .trend.bad { color: var(--accent); }
+
+  /* Chart */
+  .chart-panel { padding: 20px; display: flex; flex-direction: column; gap: 16px; margin: 0; }
+  .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .chart-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--primary); }
+  .swatch.current { background: var(--accent); }
+  .chart-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .chart { min-width: 560px; display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
+  .y-axis { display: flex; flex-direction: column-reverse; justify-content: space-between; height: 240px; font-size: 14px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .y-axis span { transform: translateY(50%); }
+  .y-axis span:last-child { transform: translateY(0); }
+  .plot { position: relative; height: 240px; border-bottom: 1px solid var(--ink); }
+  .gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+  .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 10px; padding: 0 6px; }
+  .bar { flex: 1; background: var(--primary); border-radius: 4px 4px 0 0; transform-origin: bottom; animation: grow .6s ease-out both; }
+  .bar.current { background: var(--accent); }
+  .x-axis { grid-column: 2; display: flex; gap: 10px; padding: 0 6px; font-size: 14px; color: var(--muted); }
+  .x-axis span { flex: 1; text-align: center; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  details { border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--primary); padding: 8px 0; min-height: 44px; display: flex; align-items: center; width: fit-content; }
+  .data-table { margin-top: 8px; }
+
+  /* Tables */
+  .table-panel { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  caption { text-align: left; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead th { font-size: 14px; color: var(--muted); font-weight: 600; background: var(--bg); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num .sort-btn { margin-left: auto; }
+  tbody tr:hover { background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+  .sort-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 0;
+    font: inherit; color: inherit; cursor: pointer; min-height: 32px;
+  }
+  .sort-btn svg { width: 14px; height: 14px; opacity: .5; }
+  th[aria-sort] .sort-btn { color: var(--ink); }
+  th[aria-sort] .sort-btn svg { opacity: 1; }
+  th[aria-sort="descending"] .sort-btn svg { transform: rotate(180deg); }
+  .status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .status svg { width: 14px; height: 14px; }
+  .status.paid { background: var(--primary-tint); color: var(--primary); }
+  .status.pending { background: var(--accent-tint); color: var(--accent); }
+  .status.overdue { background: var(--ink); color: var(--surface); }
+  .table-link { color: var(--primary); font-weight: 600; }
+
+  @media (max-width: 1024px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 800px) {
+    .menu-btn { display: inline-flex; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(280px, 85vw);
+      box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ink) 45%, transparent);
+      transform: translateX(-110%); visibility: hidden; transition: transform .2s ease, visibility .2s;
+    }
+    .sidebar.open { transform: none; visibility: visible; }
+    .close-btn { display: inline-flex !important; }
+    main { padding: 20px 16px 40px; }
+    .topbar { padding: 12px 16px; }
+  }
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr; }
+    .user-role { display: none; }
+  }
+  .close-btn { display: none; align-self: flex-end; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  @media (forced-colors: active) {
+    .bar { background: CanvasText; } .bar.current { background: Highlight; }
+    .swatch { background: CanvasText; } .swatch.current { background: Highlight; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <button type="button" class="menu-btn close-btn" id="closeMenu" aria-label="Close navigation menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      Close
+    </button>
+    <a class="brand" href="#">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><path d="M3 15c3 0 3-4 6-4s3 4 6 4 3-4 6-4"/></svg>
+      </span>
+      Tidewater
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>Analytics</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Invoices</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>Customers</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <button type="button" class="menu-btn" id="openMenu" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Menu
+      </button>
+      <div class="user">
+        <span class="avatar" aria-hidden="true">MO</span>
+        <div>
+          <div class="user-name"><span class="sr-only">Signed in as </span>Maya Okafor</div>
+          <div class="user-role">Finance lead</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div class="page-head">
+        <h1>Welcome back, Maya</h1>
+        <p>Here&apos;s how your business performed through November 2026.</p>
+      </div>
+
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="sr-only">Key metrics</h2>
+        <ul class="stats">
+          <li class="panel stat">
+            <span class="stat-label">Revenue (Nov)</span>
+            <span class="stat-value">$52,400</span>
+            <span class="trend good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Up 8.2% from October</span>
+          </li>
+          <li class="panel stat">
+            <span class="stat-label">Active customers</span>
+            <span class="stat-value">1,284</span>
+            <span class="trend good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Up 46 from October</span>
+          </li>
+          <li class="panel stat">
+            <span class="stat-label">Outstanding invoices</span>
+            <span class="stat-value">$18,930</span>
+            <span class="trend bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Up 3.1% from October</span>
+          </li>
+          <li class="panel stat">
+            <span class="stat-label">Avg. days to pay</span>
+            <span class="stat-value">14.2</span>
+            <span class="trend good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Down 1.8 days from October</span>
+          </li>
+        </ul>
+      </section>
+
+      <figure class="panel chart-panel" aria-labelledby="chart-heading">
+        <div class="chart-head">
+          <div>
+            <h2 id="chart-heading">Monthly revenue, 2026</h2>
+            <p id="chart-desc">Revenue grew steadily from $28,100 in January to a high of $52,400 in November.</p>
+          </div>
+          <ul class="legend" aria-hidden="true">
+            <li><span class="swatch"></span>Previous months</li>
+            <li><span class="swatch current"></span>Current month</li>
+          </ul>
+        </div>
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="Revenue chart, scrollable">
+          <div class="chart" role="img" aria-labelledby="chart-heading chart-desc">
+            <div class="y-axis" id="yAxis" aria-hidden="true"></div>
+            <div class="plot" id="plot" aria-hidden="true"><div class="bars" id="bars"></div></div>
+            <div class="x-axis" id="xAxis" aria-hidden="true"></div>
+          </div>
+        </div>
+        <details>
+          <summary>View chart data as a table</summary>
+          <div class="table-wrap data-table">
+            <table>
+              <caption class="sr-only">Monthly revenue in US dollars, January to November 2026</caption>
+              <thead><tr><th scope="col">Month</th><th scope="col" class="num">Revenue</th></tr></thead>
+              <tbody id="chartData"></tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+
+      <section class="panel table-panel" aria-labelledby="invoices-heading">
+        <h2 id="invoices-heading">Recent invoices</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="invoices-heading">
+          <table id="invoices">
+            <caption class="sr-only">Recent invoices. Column headers with buttons can be sorted.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col" data-key="customer"><button type="button" class="sort-btn">Customer<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></th>
+                <th scope="col" data-key="date" aria-sort="descending"><button type="button" class="sort-btn">Issued<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></th>
+                <th scope="col" class="num" data-key="amount"><button type="button" class="sort-btn">Amount<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></th>
+                <th scope="col" data-key="status"><button type="button" class="sort-btn">Status<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></th>
+              </tr>
+            </thead>
+            <tbody id="invoiceRows"></tbody>
+          </table>
+        </div>
+        <p class="sr-only" aria-live="polite" id="sortStatus"></p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"];
+  const fullMonths = ["January","February","March","April","May","June","July","August","September","October","November"];
+  const revenue = [28100,30400,29800,33600,35200,37900,36500,40100,44300,48430,52400];
+  const max = 60000, ticks = [0,15000,30000,45000,60000];
+  const usd = n => n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+
+  const plot = document.getElementById("plot");
+  document.getElementById("yAxis").innerHTML = ticks.map(t => `<span>${t ? t/1000 + "k" : "0"}</span>`).join("");
+  ticks.slice(1).forEach(t => {
+    const g = document.createElement("div");
+    g.className = "gridline"; g.style.bottom = (t/max*100) + "%";
+    plot.prepend(g);
+  });
+  document.getElementById("bars").innerHTML = revenue.map((v,i) =>
+    `<div class="bar${i === revenue.length-1 ? " current" : ""}" style="height:${v/max*100}%;animation-delay:${i*40}ms"></div>`).join("");
+  document.getElementById("xAxis").innerHTML = months.map(m => `<span>${m}</span>`).join("");
+  document.getElementById("chartData").innerHTML = revenue.map((v,i) =>
+    `<tr><th scope="row">${fullMonths[i]}</th><td class="num">${usd(v)}</td></tr>`).join("");
+
+  const invoices = [
+    { id:"INV-2041", customer:"Harbor & Pine Co.", date:"2026-11-20", amount:4800, status:"Paid" },
+    { id:"INV-2040", customer:"Northgate Clinics", date:"2026-11-18", amount:12250, status:"Pending" },
+    { id:"INV-2039", customer:"Saltmarsh Studio", date:"2026-11-15", amount:1960, status:"Paid" },
+    { id:"INV-2038", customer:"Calder Freight", date:"2026-11-11", amount:7340, status:"Overdue" },
+    { id:"INV-2037", customer:"Bramble Bakery", date:"2026-11-08", amount:880, status:"Paid" },
+    { id:"INV-2036", customer:"Oakline Legal", date:"2026-11-04", amount:5620, status:"Pending" },
+  ];
+  const icons = {
+    Paid: '<path d="M5 12l5 5 9-10"/>',
+    Pending: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    Overdue: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'
+  };
+  const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  const rows = document.getElementById("invoiceRows");
+  function renderRows(list) {
+    rows.innerHTML = list.map(r => `<tr>
+      <th scope="row"><a class="table-link" href="#">${r.id}</a></th>
+      <td>${r.customer}</td>
+      <td><time datetime="${r.date}">${fmtDate(r.date)}</time></td>
+      <td class="num">${usd(r.amount)}</td>
+      <td><span class="status ${r.status.toLowerCase()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">${icons[r.status]}</svg>${r.status}</span></td>
+    </tr>`).join("");
+  }
+  let sortKey = "date", sortDir = "descending";
+  function sortBy(key) {
+    sortDir = key === sortKey && sortDir === "ascending" ? "descending" : "ascending";
+    if (key !== sortKey && (key === "date" || key === "amount")) sortDir = "descending";
+    sortKey = key;
+    const sorted = [...invoices].sort((a,b) => {
+      const c = typeof a[key] === "number" ? a[key] - b[key] : String(a[key]).localeCompare(b[key]);
+      return sortDir === "ascending" ? c : -c;
+    });
+    document.querySelectorAll("#invoices th[data-key]").forEach(th => {
+      th.dataset.key === key ? th.setAttribute("aria-sort", sortDir) : th.removeAttribute("aria-sort");
+    });
+    renderRows(sorted);
+    const label = document.querySelector(`th[data-key="${key}"] .sort-btn`).textContent.trim();
+    document.getElementById("sortStatus").textContent = `Table sorted by ${label}, ${sortDir}.`;
+  }
+  document.querySelectorAll("#invoices th[data-key] .sort-btn").forEach(btn =>
+    btn.addEventListener("click", () => sortBy(btn.closest("th").dataset.key)));
+  renderRows(invoices);
+
+  const sidebar = document.getElementById("sidebar");
+  const openBtn = document.getElementById("openMenu");
+  const closeBtn = document.getElementById("closeMenu");
+  function setMenu(open) {
+    sidebar.classList.toggle("open", open);
+    openBtn.setAttribute("aria-expanded", String(open));
+    (open ? closeBtn : openBtn).focus();
+  }
+  openBtn.addEventListener("click", () => setMenu(true));
+  closeBtn.addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && sidebar.classList.contains("open")) setMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target !== openBtn && !openBtn.contains(e.target)) setMenu(false);
+  });
+</script>
+</body>
+</html>
